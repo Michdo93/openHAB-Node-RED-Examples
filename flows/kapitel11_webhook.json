@@ -1,0 +1,176 @@
+[
+  {
+    "id": "t12",
+    "type": "tab",
+    "label": "Kap. 11: Webhook und Dateien",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "k12a",
+    "type": "http in",
+    "z": "t12",
+    "name": "POST /klingel",
+    "url": "/klingel",
+    "method": "post",
+    "upload": false,
+    "x": 140,
+    "y": 80,
+    "wires": [
+      [
+        "k12b",
+        "k12d"
+      ]
+    ]
+  },
+  {
+    "id": "k12b",
+    "type": "change",
+    "z": "t12",
+    "name": "Text bauen",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"Klingel von \" & ($exists(payload.von) ? payload.von : \"unbekannt\")",
+        "tot": "jsonata"
+      }
+    ],
+    "x": 360,
+    "y": 60,
+    "wires": [
+      [
+        "k12c"
+      ]
+    ]
+  },
+  {
+    "id": "k12c",
+    "type": "openhab5-out",
+    "z": "t12",
+    "name": "NodeRED_Webhook",
+    "server": "oh5cfg",
+    "item": "NodeRED_Webhook",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "x": 600,
+    "y": 60,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k12d",
+    "type": "http response",
+    "z": "t12",
+    "name": "200 OK",
+    "statusCode": "200",
+    "headers": {},
+    "x": 360,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "k12e",
+    "type": "watch",
+    "z": "t12",
+    "name": "Antwortdatei",
+    "files": "/srv/raetsel/antwort.txt",
+    "recursive": "",
+    "x": 150,
+    "y": 220,
+    "wires": [
+      [
+        "k12f"
+      ]
+    ]
+  },
+  {
+    "id": "k12f",
+    "type": "file in",
+    "z": "t12",
+    "name": "Datei lesen",
+    "filename": "filename",
+    "filenameType": "msg",
+    "format": "utf8",
+    "chunk": false,
+    "sendError": false,
+    "encoding": "none",
+    "allProps": false,
+    "x": 360,
+    "y": 220,
+    "wires": [
+      [
+        "k12g"
+      ]
+    ]
+  },
+  {
+    "id": "k12g",
+    "type": "switch",
+    "z": "t12",
+    "name": "Lösung 4269?",
+    "property": "$trim(payload)",
+    "propertyType": "jsonata",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "4269",
+        "vt": "str"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "true",
+    "outputs": 2,
+    "x": 560,
+    "y": 220,
+    "wires": [
+      [
+        "k12h"
+      ],
+      [
+        "k12i"
+      ]
+    ]
+  },
+  {
+    "id": "k12h",
+    "type": "openhab5-out",
+    "z": "t12",
+    "name": "Rätsel gelöst",
+    "server": "oh5cfg",
+    "item": "Raetsel_Geloest",
+    "mode": "command",
+    "payload": "ON",
+    "source": "node-red",
+    "x": 790,
+    "y": 200,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k12i",
+    "type": "debug",
+    "z": "t12",
+    "name": "falsch",
+    "active": true,
+    "tosidebar": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 780,
+    "y": 250,
+    "wires": []
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": "10"
+  }
+]

@@ -1,0 +1,264 @@
+[
+  {
+    "id": "t07",
+    "type": "tab",
+    "label": "Kap. 7: Bedingungen und Zeit",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "k7a",
+    "type": "openhab5-in",
+    "z": "t07",
+    "name": "Bewegung im Flur",
+    "server": "oh5cfg",
+    "item": "Flur_Bewegung",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "x": 150,
+    "y": 80,
+    "wires": [
+      [
+        "k7b"
+      ]
+    ]
+  },
+  {
+    "id": "k7b",
+    "type": "switch",
+    "z": "t07",
+    "name": "nur bei ON",
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "ON",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "outputs": 1,
+    "x": 350,
+    "y": 80,
+    "wires": [
+      [
+        "k7c"
+      ]
+    ]
+  },
+  {
+    "id": "k7c",
+    "type": "openhab5-get",
+    "z": "t07",
+    "name": "Automatik an?",
+    "server": "oh5cfg",
+    "item": "Flur_Automatik",
+    "convert": false,
+    "x": 540,
+    "y": 80,
+    "wires": [
+      [
+        "k7d"
+      ]
+    ]
+  },
+  {
+    "id": "k7d",
+    "type": "switch",
+    "z": "t07",
+    "name": "Automatik = ON",
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "ON",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "outputs": 1,
+    "x": 740,
+    "y": 80,
+    "wires": [
+      [
+        "k7e"
+      ]
+    ]
+  },
+  {
+    "id": "k7e",
+    "type": "openhab5-get",
+    "z": "t07",
+    "name": "Helligkeit lesen",
+    "server": "oh5cfg",
+    "item": "Flur_Helligkeit",
+    "convert": true,
+    "x": 170,
+    "y": 180,
+    "wires": [
+      [
+        "k7f"
+      ]
+    ]
+  },
+  {
+    "id": "k7f",
+    "type": "switch",
+    "z": "t07",
+    "name": "dunkler als 50 lx",
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "lt",
+        "v": "50",
+        "vt": "num"
+      }
+    ],
+    "checkall": "true",
+    "outputs": 1,
+    "x": 380,
+    "y": 180,
+    "wires": [
+      [
+        "k7g"
+      ]
+    ]
+  },
+  {
+    "id": "k7g",
+    "type": "function",
+    "z": "t07",
+    "name": "nachts gedimmt",
+    "func": "// Zwischen 23 und 6 Uhr nur 20 %, sonst volle Helligkeit.\n// msg.stunde gibt es nur beim Testknopf – sonst zählt die echte Uhrzeit.\nconst stunde = msg.stunde ?? new Date().getHours();\nmsg.payload = (stunde >= 23 || stunde < 6) ? 20 : 100;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 600,
+    "y": 180,
+    "wires": [
+      [
+        "k7h"
+      ]
+    ]
+  },
+  {
+    "id": "k7h",
+    "type": "trigger",
+    "z": "t07",
+    "name": "an, 1 min später aus",
+    "op1": "",
+    "op2": "0",
+    "op1type": "pay",
+    "op2type": "num",
+    "duration": "1",
+    "extend": true,
+    "overrideDelay": false,
+    "units": "min",
+    "reset": "",
+    "bytopic": "all",
+    "topic": "topic",
+    "outputs": 1,
+    "x": 190,
+    "y": 320,
+    "wires": [
+      [
+        "k7i"
+      ]
+    ]
+  },
+  {
+    "id": "k7i",
+    "type": "openhab5-out",
+    "z": "t07",
+    "name": "Flurlicht (Dimmer)",
+    "server": "oh5cfg",
+    "item": "Flur_Dimmer",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "x": 440,
+    "y": 320,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k7j",
+    "type": "inject",
+    "z": "t07",
+    "name": "täglich 22:00",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "00 22 * * *",
+    "once": false,
+    "payload": "OFF",
+    "payloadType": "str",
+    "x": 150,
+    "y": 420,
+    "wires": [
+      [
+        "k7k"
+      ]
+    ]
+  },
+  {
+    "id": "k7t",
+    "type": "inject",
+    "z": "t07",
+    "name": "Test: Bewegung um 23 Uhr",
+    "props": [
+      {
+        "p": "stunde",
+        "v": "23",
+        "vt": "num"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "payload": "",
+    "payloadType": "str",
+    "x": 380,
+    "y": 240,
+    "wires": [
+      [
+        "k7g"
+      ]
+    ]
+  },
+  {
+    "id": "k7k",
+    "type": "openhab5-out",
+    "z": "t07",
+    "name": "Flurlicht aus",
+    "server": "oh5cfg",
+    "item": "Flur_Licht",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "x": 370,
+    "y": 420,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": "10"
+  }
+]

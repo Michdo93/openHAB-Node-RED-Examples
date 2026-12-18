@@ -1,0 +1,159 @@
+[
+  {
+    "id": "t11",
+    "type": "tab",
+    "label": "Kap. 10: MQTT-Gateway",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "mqttb",
+    "type": "mqtt-broker",
+    "name": "Mosquitto",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "node-red",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "k11a",
+    "type": "mqtt in",
+    "z": "t11",
+    "name": "Balkon-Sensor",
+    "topic": "balkon/sensor",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "mqttb",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 80,
+    "wires": [
+      [
+        "k11b",
+        "k11d"
+      ]
+    ]
+  },
+  {
+    "id": "k11b",
+    "type": "change",
+    "z": "t11",
+    "name": "Temperatur",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.temp",
+        "tot": "msg"
+      }
+    ],
+    "x": 370,
+    "y": 80,
+    "wires": [
+      [
+        "k11c"
+      ]
+    ]
+  },
+  {
+    "id": "k11c",
+    "type": "openhab5-out",
+    "z": "t11",
+    "name": "Balkon_Temperatur",
+    "server": "oh5cfg",
+    "item": "Balkon_Temperatur",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "x": 600,
+    "y": 80,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k11d",
+    "type": "change",
+    "z": "t11",
+    "name": "Luftfeuchte",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.hum",
+        "tot": "msg"
+      }
+    ],
+    "x": 370,
+    "y": 140,
+    "wires": [
+      [
+        "k11e"
+      ]
+    ]
+  },
+  {
+    "id": "k11e",
+    "type": "openhab5-out",
+    "z": "t11",
+    "name": "Balkon_Luftfeuchte",
+    "server": "oh5cfg",
+    "item": "Balkon_Luftfeuchte",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "x": 600,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k11f",
+    "type": "openhab5-in",
+    "z": "t11",
+    "name": "Steckdose Werkstatt",
+    "server": "oh5cfg",
+    "item": "Werkstatt_Steckdose",
+    "eventtype": "command",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "x": 150,
+    "y": 240,
+    "wires": [
+      [
+        "k11g"
+      ]
+    ]
+  },
+  {
+    "id": "k11g",
+    "type": "mqtt out",
+    "z": "t11",
+    "name": "an das Gerät",
+    "topic": "werkstatt/steckdose/set",
+    "qos": "0",
+    "retain": "false",
+    "broker": "mqttb",
+    "x": 420,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": "10"
+  }
+]

@@ -1,0 +1,6 @@
+# Node-RED-Laufzeitdateien – enthalten Zugangsdaten bzw. sind lokal
+flows_cred.json
+.flows*.json.backup
+.config.*.json
+node_modules/
+.env

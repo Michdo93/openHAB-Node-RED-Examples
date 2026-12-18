@@ -1,0 +1,80 @@
+[
+  {
+    "id": "t04",
+    "type": "tab",
+    "label": "Kap. 4: openHAB beobachten",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "k4a",
+    "type": "openhab5-in",
+    "z": "t04",
+    "name": "Deckenlampe",
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Deckenlampe_Schalter",
+    "eventtype": "statechanged",
+    "initial": true,
+    "convert": false,
+    "groupevents": false,
+    "x": 180,
+    "y": 80,
+    "wires": [
+      [
+        "k4b"
+      ]
+    ]
+  },
+  {
+    "id": "k4b",
+    "type": "debug",
+    "z": "t04",
+    "name": "Lampe",
+    "active": true,
+    "tosidebar": true,
+    "complete": "true",
+    "targetType": "full",
+    "x": 430,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "k4c",
+    "type": "openhab5-in",
+    "z": "t04",
+    "name": "Raumtemperatur",
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Thermostat_Ist",
+    "eventtype": "statechanged",
+    "initial": true,
+    "convert": true,
+    "groupevents": false,
+    "x": 180,
+    "y": 160,
+    "wires": [
+      [
+        "k4d"
+      ]
+    ]
+  },
+  {
+    "id": "k4d",
+    "type": "debug",
+    "z": "t04",
+    "name": "Temperatur",
+    "active": true,
+    "tosidebar": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 430,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": "10"
+  }
+]

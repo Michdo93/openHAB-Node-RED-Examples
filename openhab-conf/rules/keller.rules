@@ -1,0 +1,17 @@
+// Kapitel 8: dieselbe Regel wie in Node-RED (Kapitel 6), diesmal in Rules DSL.
+// Bewegung im Keller schaltet das Licht ein;
+// eine Minute nach der letzten Bewegung geht es aus.
+
+var Timer kellerTimer = null
+
+rule "Kellerlicht bei Bewegung"
+when
+    Item Keller_Bewegung changed to ON
+then
+    Keller_Licht.sendCommand(ON)
+    kellerTimer?.cancel()          // neue Bewegung: Zeit neu starten
+    kellerTimer = createTimer(now.plusMinutes(1), [ |
+        Keller_Licht.sendCommand(OFF)
+        kellerTimer = null
+    ])
+end

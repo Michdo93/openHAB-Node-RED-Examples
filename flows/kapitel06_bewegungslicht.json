@@ -1,0 +1,101 @@
+[
+  {
+    "id": "t06",
+    "type": "tab",
+    "label": "Kap. 6: Bewegung schaltet Licht",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "k6a",
+    "type": "openhab5-in",
+    "z": "t06",
+    "name": "Bewegung im Flur",
+    "server": "oh5cfg",
+    "item": "Flur_Bewegung",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "k6b"
+      ]
+    ]
+  },
+  {
+    "id": "k6b",
+    "type": "switch",
+    "z": "t06",
+    "name": "nur bei ON",
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "ON",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 1,
+    "x": 360,
+    "y": 100,
+    "wires": [
+      [
+        "k6c"
+      ]
+    ]
+  },
+  {
+    "id": "k6c",
+    "type": "trigger",
+    "z": "t06",
+    "name": "an, 1 min später aus",
+    "op1": "ON",
+    "op2": "OFF",
+    "op1type": "str",
+    "op2type": "str",
+    "duration": "1",
+    "extend": true,
+    "overrideDelay": false,
+    "units": "min",
+    "reset": "",
+    "bytopic": "all",
+    "topic": "topic",
+    "outputs": 1,
+    "x": 570,
+    "y": 100,
+    "wires": [
+      [
+        "k6d"
+      ]
+    ]
+  },
+  {
+    "id": "k6d",
+    "type": "openhab5-out",
+    "z": "t06",
+    "name": "Flurlicht",
+    "server": "oh5cfg",
+    "item": "Flur_Licht",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "x": 800,
+    "y": 100,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": "10"
+  }
+]

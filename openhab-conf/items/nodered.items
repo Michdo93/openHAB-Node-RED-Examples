@@ -1,0 +1,28 @@
+// Items für das Buch "openHAB & Node-RED"
+// Nach $OPENHAB_CONF/items/ kopieren. Alle Items sind virtuell (ohne Gerät) –
+// Node-RED, Skripte oder du selbst setzen ihre States.
+
+Group gFlur  "Flur"  <corridor>
+Group gKeller "Keller" <cellar>
+
+// Kapitel 6 und 7: Bewegungsmelder schaltet Licht (Regel in Node-RED)
+Switch Flur_Bewegung     "Bewegung im Flur"                   <motion>  (gFlur)
+Switch Flur_Licht        "Flurlicht"                          <light>   (gFlur)
+Dimmer Flur_Dimmer       "Flurlicht gedimmt [%d %%]"          <light>   (gFlur)  // Kap. 7
+Number Flur_Helligkeit   "Helligkeit im Flur [%d lx]"         <sun>     (gFlur)
+Switch Flur_Automatik    "Automatik Flurlicht"                <switch>  (gFlur)
+
+// Kapitel 8: dieselbe Regel in Rules DSL (zum Vergleich)
+Switch Keller_Bewegung   "Bewegung im Keller"                 <motion>  (gKeller)
+Switch Keller_Licht      "Kellerlicht"                        <light>   (gKeller)
+
+// Kapitel 10: Werte, die über MQTT und Node-RED ankommen (Gateway)
+Number:Temperature Balkon_Temperatur "Balkon [%.1f %unit%]"   <temperature>
+Number Balkon_Luftfeuchte  "Balkon Luftfeuchte [%d %%]"       <humidity>
+Switch Werkstatt_Steckdose "Steckdose Werkstatt"              <poweroutlet>
+
+// Kapitel 11: Webhook
+String NodeRED_Webhook   "Letzter Webhook [%s]"               <network>
+
+// Kapitel 11: Rätsel über eine Antwortdatei (Idee aus einem Escape-Room-Workshop)
+Switch Raetsel_Geloest   "Rätsel gelöst"                      <lock>

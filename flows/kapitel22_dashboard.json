@@ -1,0 +1,278 @@
+[
+  {
+    "id": "t09",
+    "type": "tab",
+    "label": "Kap. 22: Dashboard",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "dbase",
+    "type": "ui-base",
+    "name": "Mein Smart Home",
+    "path": "/dashboard"
+  },
+  {
+    "id": "dtheme",
+    "type": "ui-theme",
+    "name": "openHAB",
+    "colors": {
+      "surface": "#1f2a37",
+      "primary": "#ff6600",
+      "bgPage": "#eeeeee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    }
+  },
+  {
+    "id": "dpage",
+    "type": "ui-page",
+    "name": "Wohnzimmer",
+    "ui": "dbase",
+    "path": "/wohnzimmer",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "dtheme",
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "dg1",
+    "type": "ui-group",
+    "name": "Licht",
+    "page": "dpage",
+    "width": "4",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "dg2",
+    "type": "ui-group",
+    "name": "Klima",
+    "page": "dpage",
+    "width": "8",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "k9a",
+    "type": "openhab5-in",
+    "z": "t09",
+    "name": "Deckenlampe",
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Deckenlampe_Schalter",
+    "eventtype": "statechanged",
+    "initial": true,
+    "convert": true,
+    "groupevents": false,
+    "x": 150,
+    "y": 80,
+    "wires": [
+      [
+        "k9b"
+      ]
+    ]
+  },
+  {
+    "id": "k9b",
+    "type": "ui-switch",
+    "z": "t09",
+    "name": "Schalter Deckenlampe",
+    "label": "Deckenlampe",
+    "group": "dg1",
+    "order": 1,
+    "width": "0",
+    "height": "0",
+    "passthru": false,
+    "decouple": "true",
+    "topic": "topic",
+    "topicType": "msg",
+    "layout": "row-spread",
+    "clickableArea": "switch",
+    "onvalue": "true",
+    "onvalueType": "bool",
+    "onicon": "",
+    "oncolor": "",
+    "offvalue": "false",
+    "offvalueType": "bool",
+    "officon": "",
+    "offcolor": "",
+    "x": 380,
+    "y": 80,
+    "wires": [
+      [
+        "k9c"
+      ]
+    ]
+  },
+  {
+    "id": "k9c",
+    "type": "openhab5-out",
+    "z": "t09",
+    "name": "Deckenlampe schalten",
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Deckenlampe_Schalter",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "x": 620,
+    "y": 80,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k9d",
+    "type": "openhab5-in",
+    "z": "t09",
+    "name": "Raumtemperatur",
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Thermostat_Ist",
+    "eventtype": "statechanged",
+    "initial": true,
+    "convert": true,
+    "groupevents": false,
+    "x": 150,
+    "y": 200,
+    "wires": [
+      [
+        "k9e",
+        "k9f"
+      ]
+    ]
+  },
+  {
+    "id": "k9e",
+    "type": "ui-gauge",
+    "z": "t09",
+    "name": "Anzeige",
+    "group": "dg2",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "gtype": "gauge-half",
+    "gstyle": "rounded",
+    "title": "Raumtemperatur",
+    "units": "°C",
+    "segments": [
+      {
+        "from": "10",
+        "color": "#4cc9f0"
+      },
+      {
+        "from": "19",
+        "color": "#5bd69a"
+      },
+      {
+        "from": "24",
+        "color": "#ff6600"
+      }
+    ],
+    "min": 10,
+    "max": 30,
+    "x": 400,
+    "y": 180,
+    "wires": [
+      []
+    ],
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8
+  },
+  {
+    "id": "k9f",
+    "type": "ui-chart",
+    "z": "t09",
+    "group": "dg2",
+    "name": "Verlauf",
+    "label": "Temperaturverlauf",
+    "order": 2,
+    "chartType": "line",
+    "category": "Wohnzimmer",
+    "categoryType": "str",
+    "xAxisType": "time",
+    "yAxisLabel": "°C",
+    "removeOlder": "1",
+    "removeOlderUnit": "3600",
+    "width": "5",
+    "height": "4",
+    "x": 400,
+    "y": 240,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k9g",
+    "type": "ui-button",
+    "z": "t09",
+    "group": "dg1",
+    "name": "Alles aus",
+    "label": "Alles aus",
+    "order": 2,
+    "width": "0",
+    "height": "0",
+    "icon": "power",
+    "payload": "OFF",
+    "payloadType": "str",
+    "topic": "topic",
+    "topicType": "msg",
+    "x": 150,
+    "y": 320,
+    "wires": [
+      [
+        "k9h",
+        "k9i"
+      ]
+    ]
+  },
+  {
+    "id": "k9h",
+    "type": "openhab5-out",
+    "z": "t09",
+    "name": "Deckenlampe aus",
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Deckenlampe_Schalter",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "x": 400,
+    "y": 300,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k9i",
+    "type": "openhab5-out",
+    "z": "t09",
+    "name": "Flurlicht aus",
+    "server": "oh5cfg",
+    "item": "Flur_Licht",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "x": 400,
+    "y": 340,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": "10"
+  }
+]

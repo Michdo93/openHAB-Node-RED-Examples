@@ -1,4 +1,4 @@
-// Ausschnitt aus ~/.node-red/settings.js (Kapitel 2)
+// Ausschnitt aus ~/.node-red/settings.js (Kapitel 3 und 19)
 // Die Zeilen in der vorhandenen Datei suchen, die beiden Schrägstriche // davor
 // entfernen und die Werte anpassen. Danach Node-RED neu starten.
 
@@ -20,4 +20,11 @@ module.exports = {
 
     // Port des Editors und der Dashboards
     uiPort: process.env.PORT || 1880,
+
+    // Kapitel 19: zwei Kontext-Speicher – "default" im Arbeitsspeicher,
+    // "datei" auf der Festplatte (überlebt Neustarts, schreibt alle 30 s)
+    contextStorage: {
+        default: { module: "memory" },
+        datei: { module: "localfilesystem" }
+    },
 };

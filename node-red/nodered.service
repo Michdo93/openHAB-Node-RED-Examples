@@ -1,0 +1,25 @@
+# Kapitel 3: Node-RED als systemd-Dienst (Alternative zu pm2)
+# Nach /etc/systemd/system/nodered.service kopieren, Benutzer anpassen, dann:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now nodered
+[Unit]
+Description=Node-RED
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openhabian
+Group=openhabian
+WorkingDirectory=/home/openhabian
+Environment="NODE_OPTIONS=--max-old-space-size=512"
+ExecStart=/usr/bin/env node-red --no-telemetry
+# bei einem Absturz nach 20 Sekunden neu starten
+Restart=on-failure
+RestartSec=20
+# Node-RED sauber beenden (speichert dabei den Kontext)
+KillSignal=SIGINT
+SyslogIdentifier=Node-RED
+
+[Install]
+WantedBy=multi-user.target

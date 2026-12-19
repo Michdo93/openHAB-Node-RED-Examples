@@ -1,0 +1,390 @@
+[
+  {
+    "id": "vh6",
+    "type": "tab",
+    "label": "VH 6: Garage und Garten",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "vh6_cmt1",
+    "type": "comment",
+    "z": "vh6",
+    "name": "Wallbox",
+    "x": 130,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "vh6_inj2",
+    "type": "inject",
+    "z": "vh6",
+    "name": "jede Minute",
+    "x": 150,
+    "y": 90,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "60",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "vh6_fn5"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_in3",
+    "type": "openhab5-in",
+    "z": "vh6",
+    "name": "Laden geändert",
+    "x": 150,
+    "y": 140,
+    "server": "oh5cfg",
+    "item": "Garage_Wallbox_Laden",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "vh6_dly4"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_dly4",
+    "type": "delay",
+    "z": "vh6",
+    "name": "Spiegel abwarten",
+    "x": 330,
+    "y": 140,
+    "pauseType": "delay",
+    "timeout": "0.3",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "vh6_fn5"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_fn5",
+    "type": "function",
+    "z": "vh6",
+    "name": "Wallbox",
+    "x": 520,
+    "y": 110,
+    "func": "// Jede Minute und bei jeder Änderung von \"Laden\": Auto laden.\nconst h = global.get(\"haus\");\nif (!h) return null;                                 // Spiegel noch leer (gerade gestartet)\nif (!h.Garage_Wallbox_Laden) {\n    return { topic: \"Garage_Wallbox_Leistung\", payload: \"0 W\" };\n}\nconst ampere = h.Garage_Wallbox_Strom;\nconst soc = Math.min(100, h.Garage_Auto_Ladestand + ampere / 16);\nconst raus = [\n    { topic: \"Garage_Wallbox_Leistung\", payload: Math.round(ampere * 230 * 3) + \" W\" },\n    { topic: \"Garage_Auto_Ladestand\", payload: soc.toFixed(0) + \" %\" },\n    { topic: \"Garage_Auto_Reichweite\", payload: Math.round(soc * 4.2) + \" km\" }\n];\nif (soc >= 100) raus.push({ topic: \"Garage_Wallbox_Laden\", payload: \"OFF\" });\nreturn [raus];\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "vh6_out6"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_out6",
+    "type": "openhab5-out",
+    "z": "vh6",
+    "name": "Updates (msg.topic)",
+    "x": 760,
+    "y": 110,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh6_cmt7",
+    "type": "comment",
+    "z": "vh6",
+    "name": "Mähroboter und Saugroboter",
+    "x": 200,
+    "y": 210,
+    "info": ""
+  },
+  {
+    "id": "vh6_cron8",
+    "type": "cronplus",
+    "z": "vh6",
+    "name": "Sekunde 15",
+    "x": 150,
+    "y": 260,
+    "outputField": "payload",
+    "timeZone": "",
+    "storeName": "",
+    "commandResponseMsgOutput": "output1",
+    "defaultLocation": "",
+    "defaultLocationType": "default",
+    "outputs": 1,
+    "options": [
+      {
+        "name": "roboter",
+        "topic": "roboter",
+        "payloadType": "date",
+        "payload": "",
+        "expressionType": "cron",
+        "expression": "15 * * * * *",
+        "location": "",
+        "offset": "0",
+        "solarType": "all",
+        "solarEvents": "sunrise,sunset"
+      }
+    ],
+    "wires": [
+      [
+        "vh6_fn11"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_in9",
+    "type": "openhab5-in",
+    "z": "vh6",
+    "name": "Start geändert",
+    "x": 150,
+    "y": 310,
+    "server": "oh5cfg",
+    "item": "Garten_Maehroboter_Start,Haus_Saugroboter_Start",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "vh6_dly10"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_dly10",
+    "type": "delay",
+    "z": "vh6",
+    "name": "Spiegel abwarten",
+    "x": 330,
+    "y": 310,
+    "pauseType": "delay",
+    "timeout": "0.3",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "vh6_fn11"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_fn11",
+    "type": "function",
+    "z": "vh6",
+    "name": "Roboter",
+    "x": 520,
+    "y": 280,
+    "func": "// Mähroboter und Saugroboter: jede Minute (Sekunde 15) und beim Starten oder Stoppen.\nconst h = global.get(\"haus\");\nif (!h) return null;                                 // Spiegel noch leer (gerade gestartet)\nconst raus = [];\nconst setze = (item, wert) => raus.push({ topic: item, payload: wert });\n\n// Mähroboter: fährt Bahnen über den Rasen, Akku sinkt, bei 20 % zurück\nlet akku = h.Garten_Maehroboter_Akku;\nif (h.Garten_Maehroboter_Start && akku > 20) {\n    setze(\"Garten_Maehroboter_Status\", \"mäht\");\n    akku -= 4;\n    const bahn = Math.floor((100 - akku) / 4);\n    const lat = 48.0503 + (bahn % 5) * 0.00004;\n    const lon = 8.2071 + Math.floor(bahn / 5) * 0.00006;\n    setze(\"Garten_Maehroboter_Position\", `${lat.toFixed(5)},${lon.toFixed(5)},860`);\n} else {\n    if (h.Garten_Maehroboter_Start) setze(\"Garten_Maehroboter_Start\", \"OFF\");\n    setze(\"Garten_Maehroboter_Status\", akku < 100 ? \"lädt\" : \"in der Ladestation\");\n    setze(\"Garten_Maehroboter_Position\", \"48.0503,8.2071,860\");\n    akku = Math.min(100, akku + 10);\n}\nsetze(\"Garten_Maehroboter_Akku\", Math.round(akku) + \" %\");\n\nlet sauger = h.Haus_Saugroboter_Akku;\nif (h.Haus_Saugroboter_Start && sauger > 15) {\n    setze(\"Haus_Saugroboter_Status\", \"saugt und wischt\");\n    sauger -= 6;\n} else {\n    if (h.Haus_Saugroboter_Start) setze(\"Haus_Saugroboter_Start\", \"OFF\");\n    setze(\"Haus_Saugroboter_Status\", sauger < 100 ? \"lädt\" : \"in der Ladestation\");\n    sauger = Math.min(100, sauger + 8);\n}\nsetze(\"Haus_Saugroboter_Akku\", Math.round(sauger) + \" %\");\nreturn [raus];\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "vh6_out12"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_out12",
+    "type": "openhab5-out",
+    "z": "vh6",
+    "name": "Updates (msg.topic)",
+    "x": 760,
+    "y": 280,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh6_cmt13",
+    "type": "comment",
+    "z": "vh6",
+    "name": "Sprinkler schaltet nach Laufzeit ab",
+    "x": 230,
+    "y": 380,
+    "info": ""
+  },
+  {
+    "id": "vh6_in14",
+    "type": "openhab5-in",
+    "z": "vh6",
+    "name": "Zone 1 → ON",
+    "x": 150,
+    "y": 430,
+    "server": "oh5cfg",
+    "item": "Garten_Sprinkler_Zone1",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "ON",
+    "from": "",
+    "wires": [
+      [
+        "vh6_get15"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_get15",
+    "type": "openhab5-get",
+    "z": "vh6",
+    "name": "Dauer lesen",
+    "x": 370,
+    "y": 430,
+    "server": "oh5cfg",
+    "item": "Garten_Sprinkler_Dauer",
+    "convert": true,
+    "wires": [
+      [
+        "vh6_chg16"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_chg16",
+    "type": "change",
+    "z": "vh6",
+    "name": "msg.delay",
+    "x": 560,
+    "y": 430,
+    "rules": [
+      {
+        "t": "set",
+        "p": "delay",
+        "pt": "msg",
+        "to": "payload * 60 * 1000",
+        "tot": "jsonata"
+      },
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "OFF",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh6_dly17"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_dly17",
+    "type": "delay",
+    "z": "vh6",
+    "name": "Laufzeit",
+    "x": 750,
+    "y": 430,
+    "pauseType": "delayv",
+    "timeout": "1",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "maxDelay": "2",
+    "maxDelayUnits": "hours",
+    "wires": [
+      [
+        "vh6_out18"
+      ]
+    ]
+  },
+  {
+    "id": "vh6_out18",
+    "type": "openhab5-out",
+    "z": "vh6",
+    "name": "Zone 1",
+    "x": 940,
+    "y": 430,
+    "server": "oh5cfg",
+    "item": "Garten_Sprinkler_Zone1",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

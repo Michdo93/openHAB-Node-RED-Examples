@@ -1,0 +1,404 @@
+[
+  {
+    "id": "t11",
+    "type": "tab",
+    "label": "Kap. 23: MQTT-Gateway",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "mqttb",
+    "type": "mqtt-broker",
+    "name": "Mosquitto",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "node-red",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "birthTopic": "nodered/status",
+    "birthQos": "1",
+    "birthRetain": "true",
+    "birthPayload": "online",
+    "birthMsg": {},
+    "willTopic": "nodered/status",
+    "willQos": "1",
+    "willRetain": "true",
+    "willPayload": "offline",
+    "willMsg": {},
+    "closeTopic": "nodered/status",
+    "closeQos": "1",
+    "closeRetain": "true",
+    "closePayload": "offline",
+    "closeMsg": {}
+  },
+  {
+    "id": "k11a",
+    "type": "mqtt in",
+    "z": "t11",
+    "name": "Balkon-Sensor",
+    "topic": "balkon/sensor",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "mqttb",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 80,
+    "wires": [
+      [
+        "k11b",
+        "k11d"
+      ]
+    ]
+  },
+  {
+    "id": "k11b",
+    "type": "change",
+    "z": "t11",
+    "name": "Temperatur",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.temp",
+        "tot": "msg"
+      }
+    ],
+    "x": 370,
+    "y": 80,
+    "wires": [
+      [
+        "k11c"
+      ]
+    ]
+  },
+  {
+    "id": "k11c",
+    "type": "openhab5-out",
+    "z": "t11",
+    "name": "Balkon_Temperatur",
+    "server": "oh5cfg",
+    "item": "Balkon_Temperatur",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "x": 600,
+    "y": 80,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k11d",
+    "type": "change",
+    "z": "t11",
+    "name": "Luftfeuchte",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.hum",
+        "tot": "msg"
+      }
+    ],
+    "x": 370,
+    "y": 140,
+    "wires": [
+      [
+        "k11e"
+      ]
+    ]
+  },
+  {
+    "id": "k11e",
+    "type": "openhab5-out",
+    "z": "t11",
+    "name": "Balkon_Luftfeuchte",
+    "server": "oh5cfg",
+    "item": "Balkon_Luftfeuchte",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "x": 600,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k11f",
+    "type": "openhab5-in",
+    "z": "t11",
+    "name": "Steckdose Werkstatt",
+    "server": "oh5cfg",
+    "item": "Werkstatt_Steckdose",
+    "eventtype": "command",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "x": 150,
+    "y": 240,
+    "wires": [
+      [
+        "k11g"
+      ]
+    ]
+  },
+  {
+    "id": "k11g",
+    "type": "mqtt out",
+    "z": "t11",
+    "name": "an das Gerät",
+    "topic": "werkstatt/steckdose/set",
+    "qos": "0",
+    "retain": "false",
+    "broker": "mqttb",
+    "x": 420,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": "10"
+  },
+  {
+    "id": "k23c1",
+    "type": "comment",
+    "z": "t11",
+    "name": "Philosophie A: MQTT steuert openHAB (Node-RED als Middleware)",
+    "info": "",
+    "x": 290,
+    "y": 300
+  },
+  {
+    "id": "k23a",
+    "type": "mqtt in",
+    "z": "t11",
+    "name": "haus/+/set",
+    "topic": "haus/+/set",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "mqttb",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 130,
+    "y": 350,
+    "wires": [
+      [
+        "k23b"
+      ]
+    ]
+  },
+  {
+    "id": "k23b",
+    "type": "change",
+    "z": "t11",
+    "name": "Item aus dem Topic",
+    "rules": [
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "$split(topic, \"/\")[1]",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 340,
+    "y": 350,
+    "wires": [
+      [
+        "k23s"
+      ]
+    ]
+  },
+  {
+    "id": "k23s",
+    "type": "switch",
+    "z": "t11",
+    "name": "erlaubt?",
+    "property": "topic",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "jsonata_exp",
+        "v": "topic in [\"Werkstatt_Steckdose\", \"Flur_Licht\"]",
+        "vt": "jsonata"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2,
+    "x": 530,
+    "y": 350,
+    "wires": [
+      [
+        "k23o"
+      ],
+      [
+        "k23x"
+      ]
+    ]
+  },
+  {
+    "id": "k23o",
+    "type": "openhab5-out",
+    "z": "t11",
+    "name": "Command (msg.topic)",
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "x": 740,
+    "y": 330,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k23x",
+    "type": "change",
+    "z": "t11",
+    "name": "abgelehnt",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"abgelehnt: \" & topic",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 720,
+    "y": 380,
+    "wires": [
+      [
+        "k23d"
+      ]
+    ]
+  },
+  {
+    "id": "k23d",
+    "type": "debug",
+    "z": "t11",
+    "name": "Gateway",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 900,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "k23c2",
+    "type": "comment",
+    "z": "t11",
+    "name": "Philosophie B: openHAB meldet nach MQTT",
+    "info": "",
+    "x": 230,
+    "y": 430
+  },
+  {
+    "id": "k23i",
+    "type": "openhab5-in",
+    "z": "t11",
+    "name": "Flurlicht, Steckdose",
+    "server": "oh5cfg",
+    "item": "Flur_Licht,Werkstatt_Steckdose",
+    "eventtype": "statechanged",
+    "initial": true,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "from": "",
+    "to": "",
+    "x": 160,
+    "y": 480,
+    "wires": [
+      [
+        "k23t"
+      ]
+    ]
+  },
+  {
+    "id": "k23t",
+    "type": "change",
+    "z": "t11",
+    "name": "haus/<item>/state",
+    "rules": [
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "\"haus/\" & topic & \"/state\"",
+        "tot": "jsonata"
+      },
+      {
+        "t": "delete",
+        "p": "openhab",
+        "pt": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 400,
+    "y": 480,
+    "wires": [
+      [
+        "k23m"
+      ]
+    ]
+  },
+  {
+    "id": "k23m",
+    "type": "mqtt out",
+    "z": "t11",
+    "name": "retain, QoS 1",
+    "topic": "",
+    "qos": "1",
+    "retain": "true",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "mqttb",
+    "x": 620,
+    "y": 480,
+    "wires": []
+  }
+]

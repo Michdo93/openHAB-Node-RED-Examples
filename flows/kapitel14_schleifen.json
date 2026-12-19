@@ -1,0 +1,613 @@
+[
+  {
+    "id": "t14b",
+    "type": "tab",
+    "label": "Kap. 14: Fallunterscheidungen und Schleifen",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "t14b_cmt1",
+    "type": "comment",
+    "z": "t14b",
+    "name": "Fallunterscheidung: switch mit mehreren Ausgängen",
+    "x": 200,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "t14b_in2",
+    "type": "openhab5-in",
+    "z": "t14b",
+    "name": "Alarmanlage Modus",
+    "x": 170,
+    "y": 100,
+    "server": "oh5cfg",
+    "item": "Diele_Alarmanlage_Modus",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "t14b_sw3"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_sw3",
+    "type": "switch",
+    "z": "t14b",
+    "name": "welcher Modus?",
+    "x": 400,
+    "y": 100,
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "aus",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "intern",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "extern",
+        "vt": "str"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 4,
+    "wires": [
+      [
+        "t14b_chg4"
+      ],
+      [
+        "t14b_chg5"
+      ],
+      [
+        "t14b_chg6"
+      ],
+      [
+        "t14b_chg7"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_chg4",
+    "type": "change",
+    "z": "t14b",
+    "name": "aus",
+    "x": 640,
+    "y": 60,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"aus: niemand wird überwacht\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t14b_dbg8"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_chg5",
+    "type": "change",
+    "z": "t14b",
+    "name": "intern",
+    "x": 640,
+    "y": 100,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"intern: nur Türen und Fenster\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t14b_dbg8"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_chg6",
+    "type": "change",
+    "z": "t14b",
+    "name": "extern",
+    "x": 640,
+    "y": 140,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"extern: alles scharf\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t14b_dbg8"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_chg7",
+    "type": "change",
+    "z": "t14b",
+    "name": "sonst",
+    "x": 640,
+    "y": 180,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"unbekannter Modus: \" & payload",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t14b_dbg8"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_dbg8",
+    "type": "debug",
+    "z": "t14b",
+    "name": "Modus",
+    "x": 860,
+    "y": 120,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t14b_cmt9",
+    "type": "comment",
+    "z": "t14b",
+    "name": "Schleife im function-Node: alle Lichter aus",
+    "x": 220,
+    "y": 240,
+    "info": ""
+  },
+  {
+    "id": "t14b_inj10",
+    "type": "inject",
+    "z": "t14b",
+    "name": "Alle Lichter aus",
+    "x": 150,
+    "y": 290,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "t14b_get11"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_get11",
+    "type": "openhab5-get",
+    "z": "t14b",
+    "name": "gVH_Lichter lesen",
+    "x": 350,
+    "y": 290,
+    "server": "oh5cfg",
+    "item": "gVH_Lichter",
+    "convert": false,
+    "wires": [
+      [
+        "t14b_fn12"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_fn12",
+    "type": "function",
+    "z": "t14b",
+    "name": "für jedes Licht",
+    "x": 560,
+    "y": 290,
+    "func": "// Für jedes Mitglied der Gruppe, das gerade leuchtet, eine Nachricht erzeugen.\nconst aus = [];\nfor (const licht of msg.item.members) {\n    // Switch: ON; Dimmer: Zahl; Color: \"Farbton,Sättigung,Helligkeit\"\n    const helligkeit = Number(String(licht.state).split(\",\").pop());\n    if (licht.state === \"ON\" || helligkeit > 0) {\n        aus.push({ topic: licht.name, payload: \"OFF\" });\n    }\n}\nnode.status({ text: `${aus.length} Lichter aus` });\nreturn [aus];                       // Array im Array: alles nacheinander an Ausgang 1",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "t14b_out13"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_out13",
+    "type": "openhab5-out",
+    "z": "t14b",
+    "name": "Command (msg.topic)",
+    "x": 790,
+    "y": 290,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t14b_cmt14",
+    "type": "comment",
+    "z": "t14b",
+    "name": "Dasselbe ohne Code: split, switch, join",
+    "x": 210,
+    "y": 350,
+    "info": ""
+  },
+  {
+    "id": "t14b_inj15",
+    "type": "inject",
+    "z": "t14b",
+    "name": "Alle Lichter aus",
+    "x": 150,
+    "y": 400,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "t14b_get16"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_get16",
+    "type": "openhab5-get",
+    "z": "t14b",
+    "name": "gVH_Lichter lesen",
+    "x": 330,
+    "y": 400,
+    "server": "oh5cfg",
+    "item": "gVH_Lichter",
+    "convert": false,
+    "wires": [
+      [
+        "t14b_chg17"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_chg17",
+    "type": "change",
+    "z": "t14b",
+    "name": "Mitglieder",
+    "x": 510,
+    "y": 400,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "item.members",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t14b_sp18"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_sp18",
+    "type": "split",
+    "z": "t14b",
+    "name": "einzeln",
+    "x": 660,
+    "y": 400,
+    "splt": "\\n",
+    "spltType": "str",
+    "arraySplt": 1,
+    "arraySpltType": "len",
+    "stream": false,
+    "addname": "",
+    "wires": [
+      [
+        "t14b_sw19"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_sw19",
+    "type": "switch",
+    "z": "t14b",
+    "name": "leuchtet?",
+    "x": 800,
+    "y": 400,
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "jsonata_exp",
+        "v": "payload.state = \"ON\" ? true : ($contains(payload.state, /^[0-9.,]+$/) ? $number($split(payload.state, \",\")[-1]) > 0 : false)",
+        "vt": "jsonata"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "t14b_chg20"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_chg20",
+    "type": "change",
+    "z": "t14b",
+    "name": "OFF",
+    "x": 950,
+    "y": 400,
+    "rules": [
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "payload.name",
+        "tot": "msg"
+      },
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "OFF",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t14b_out21"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_out21",
+    "type": "openhab5-out",
+    "z": "t14b",
+    "name": "Command (msg.topic)",
+    "x": 1110,
+    "y": 400,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t14b_cmt22",
+    "type": "comment",
+    "z": "t14b",
+    "name": "Schleife im Flow: Flurlicht blinkt dreimal",
+    "x": 220,
+    "y": 470,
+    "info": ""
+  },
+  {
+    "id": "t14b_inj23",
+    "type": "inject",
+    "z": "t14b",
+    "name": "Blinken",
+    "x": 150,
+    "y": 520,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "t14b_chg24"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_chg24",
+    "type": "change",
+    "z": "t14b",
+    "name": "Zähler = 0",
+    "x": 320,
+    "y": 520,
+    "rules": [
+      {
+        "t": "set",
+        "p": "runde",
+        "pt": "msg",
+        "to": "0",
+        "tot": "num"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t14b_fn25"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_fn25",
+    "type": "function",
+    "z": "t14b",
+    "name": "an/aus im Wechsel",
+    "x": 500,
+    "y": 520,
+    "func": "// Sechs Durchläufe: an, aus, an, aus, an, aus – danach endet die Schleife.\nif (msg.runde >= 6) return [null, null];\nmsg.payload = msg.runde % 2 === 0 ? \"ON\" : \"OFF\";\nmsg.runde += 1;\nreturn [msg, msg];      // Ausgang 1: schalten, Ausgang 2: zurück in die Schleife",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "t14b_out26"
+      ],
+      [
+        "t14b_dly27"
+      ]
+    ]
+  },
+  {
+    "id": "t14b_out26",
+    "type": "openhab5-out",
+    "z": "t14b",
+    "name": "Flurlicht",
+    "x": 720,
+    "y": 500,
+    "server": "oh5cfg",
+    "item": "Flur_Licht",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t14b_dly27",
+    "type": "delay",
+    "z": "t14b",
+    "name": "1 s",
+    "x": 720,
+    "y": 560,
+    "pauseType": "delay",
+    "timeout": "1",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "t14b_fn25"
+      ]
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

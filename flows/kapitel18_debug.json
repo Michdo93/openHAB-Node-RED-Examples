@@ -1,0 +1,122 @@
+[
+  {
+    "id": "t18",
+    "type": "tab",
+    "label": "Kap. 18: Nachrichten, Debug, Log",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "t18_cmt1",
+    "type": "comment",
+    "z": "t18",
+    "name": "Nutzdaten in payload, Wissen daneben",
+    "x": 200,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "t18_in2",
+    "type": "openhab5-in",
+    "z": "t18",
+    "name": "Steckdose Wohnzimmer",
+    "x": 160,
+    "y": 100,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Steckdose_Schalter",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": true,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "t18_chg3"
+      ]
+    ]
+  },
+  {
+    "id": "t18_chg3",
+    "type": "change",
+    "z": "t18",
+    "name": "Metadaten ergänzen",
+    "x": 400,
+    "y": 100,
+    "rules": [
+      {
+        "t": "set",
+        "p": "raum",
+        "pt": "msg",
+        "to": "Wohnzimmer",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "quelle",
+        "pt": "msg",
+        "to": "openhab",
+        "tot": "str"
+      },
+      {
+        "t": "delete",
+        "p": "openhab",
+        "pt": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t18_dbg4",
+        "t18_fn5"
+      ]
+    ]
+  },
+  {
+    "id": "t18_dbg4",
+    "type": "debug",
+    "z": "t18",
+    "name": "ganze Nachricht",
+    "x": 640,
+    "y": 60,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t18_fn5",
+    "type": "function",
+    "z": "t18",
+    "name": "protokollieren",
+    "x": 640,
+    "y": 140,
+    "func": "// Drei Wege, etwas mitzuteilen:\nnode.status({ fill: msg.payload ? \"green\" : \"grey\", shape: \"dot\",\n              text: `${msg.raum}: ${msg.payload ? \"an\" : \"aus\"}` });   // unter dem Node\nnode.log(`${msg.topic} ist jetzt ${msg.payload}`);   // ins Log von Node-RED\nif (msg.payload) node.warn(\"Steckdose eingeschaltet\");   // Log und Debug-Seitenleiste\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

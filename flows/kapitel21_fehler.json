@@ -1,0 +1,592 @@
+[
+  {
+    "id": "t21",
+    "type": "tab",
+    "label": "Kap. 21: Fehlerbehandlung",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "t21_cmt1",
+    "type": "comment",
+    "z": "t21",
+    "name": "catch: Fehler sichtbar machen",
+    "x": 170,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "t21_inj2",
+    "type": "inject",
+    "z": "t21",
+    "name": "Tippfehler im Item",
+    "x": 150,
+    "y": 90,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "ON",
+    "payloadType": "str",
+    "wires": [
+      [
+        "t21_out3"
+      ]
+    ]
+  },
+  {
+    "id": "t21_out3",
+    "type": "openhab5-out",
+    "z": "t21",
+    "name": "Flurlich (falsch)",
+    "x": 380,
+    "y": 90,
+    "server": "oh5cfg",
+    "item": "Flurlich",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t21_ca4",
+    "type": "catch",
+    "z": "t21",
+    "name": "Fehler im Tab",
+    "x": 150,
+    "y": 150,
+    "scope": null,
+    "uncaught": false,
+    "wires": [
+      [
+        "t21_chg5"
+      ]
+    ]
+  },
+  {
+    "id": "t21_chg5",
+    "type": "change",
+    "z": "t21",
+    "name": "Fehlertext",
+    "x": 380,
+    "y": 150,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"Fehler in \" & error.source.name & \": \" & error.message",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t21_dbg6"
+      ]
+    ]
+  },
+  {
+    "id": "t21_dbg6",
+    "type": "debug",
+    "z": "t21",
+    "name": "Fehler",
+    "x": 620,
+    "y": 150,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t21_cmt7",
+    "type": "comment",
+    "z": "t21",
+    "name": "status: Verbindung zu openHAB beobachten",
+    "x": 170,
+    "y": 210,
+    "info": ""
+  },
+  {
+    "id": "t21_st8",
+    "type": "status",
+    "z": "t21",
+    "name": "Status aller Nodes",
+    "x": 150,
+    "y": 260,
+    "scope": null,
+    "wires": [
+      [
+        "t21_sw9"
+      ]
+    ]
+  },
+  {
+    "id": "t21_sw9",
+    "type": "switch",
+    "z": "t21",
+    "name": "nur rot",
+    "x": 380,
+    "y": 260,
+    "property": "status.fill",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "red",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "t21_chg10"
+      ]
+    ]
+  },
+  {
+    "id": "t21_chg10",
+    "type": "change",
+    "z": "t21",
+    "name": "Statustext",
+    "x": 580,
+    "y": 260,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "status.source.name & \": \" & status.text",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t21_dbg11"
+      ]
+    ]
+  },
+  {
+    "id": "t21_dbg11",
+    "type": "debug",
+    "z": "t21",
+    "name": "Status",
+    "x": 780,
+    "y": 260,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t21_cmt12",
+    "type": "comment",
+    "z": "t21",
+    "name": "HTTP mit Zeitlimit und drei Versuchen",
+    "x": 220,
+    "y": 320,
+    "info": ""
+  },
+  {
+    "id": "t21_inj13",
+    "type": "inject",
+    "z": "t21",
+    "name": "Wetterdienst abfragen",
+    "x": 150,
+    "y": 370,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "t21_chg14"
+      ]
+    ]
+  },
+  {
+    "id": "t21_chg14",
+    "type": "change",
+    "z": "t21",
+    "name": "Versuch 1, 2 s",
+    "x": 360,
+    "y": 370,
+    "rules": [
+      {
+        "t": "set",
+        "p": "versuch",
+        "pt": "msg",
+        "to": "1",
+        "tot": "num"
+      },
+      {
+        "t": "set",
+        "p": "requestTimeout",
+        "pt": "msg",
+        "to": "2000",
+        "tot": "num"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t21_http15"
+      ]
+    ]
+  },
+  {
+    "id": "t21_http15",
+    "type": "http request",
+    "z": "t21",
+    "name": "Dienst (Zeitlimit 2 s)",
+    "x": 560,
+    "y": 370,
+    "method": "GET",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "http://192.0.2.1/wetter",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t21_ca16",
+    "type": "catch",
+    "z": "t21",
+    "name": "Fehler der Anfrage",
+    "x": 560,
+    "y": 430,
+    "scope": [
+      "t21_http15"
+    ],
+    "uncaught": false,
+    "wires": [
+      [
+        "t21_sw17",
+        "t21_chg22"
+      ]
+    ]
+  },
+  {
+    "id": "t21_sw17",
+    "type": "switch",
+    "z": "t21",
+    "name": "noch ein Versuch?",
+    "x": 780,
+    "y": 430,
+    "property": "versuch",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "lt",
+        "v": "3",
+        "vt": "num"
+      },
+      {
+        "t": "else"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2,
+    "wires": [
+      [
+        "t21_dly18"
+      ],
+      [
+        "t21_chg20"
+      ]
+    ]
+  },
+  {
+    "id": "t21_dly18",
+    "type": "delay",
+    "z": "t21",
+    "name": "5 s warten",
+    "x": 960,
+    "y": 410,
+    "pauseType": "delay",
+    "timeout": "5",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "t21_chg19"
+      ]
+    ]
+  },
+  {
+    "id": "t21_chg19",
+    "type": "change",
+    "z": "t21",
+    "name": "Versuch + 1",
+    "x": 1130,
+    "y": 410,
+    "rules": [
+      {
+        "t": "set",
+        "p": "versuch",
+        "pt": "msg",
+        "to": "versuch + 1",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t21_http15"
+      ]
+    ]
+  },
+  {
+    "id": "t21_chg20",
+    "type": "change",
+    "z": "t21",
+    "name": "aufgeben",
+    "x": 960,
+    "y": 470,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"Wetterdienst nach \" & versuch & \" Versuchen nicht erreichbar\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t21_dbg21"
+      ]
+    ]
+  },
+  {
+    "id": "t21_dbg21",
+    "type": "debug",
+    "z": "t21",
+    "name": "HTTP",
+    "x": 1150,
+    "y": 470,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t21_chg22",
+    "type": "change",
+    "z": "t21",
+    "name": "protokoll",
+    "x": 780,
+    "y": 380,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"Versuch \" & versuch & \": \" & error.message",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t21_dbg21"
+      ]
+    ]
+  },
+  {
+    "id": "t21_cmt23",
+    "type": "comment",
+    "z": "t21",
+    "name": "Doppelte Nachrichten und zu viele Nachrichten",
+    "x": 210,
+    "y": 530,
+    "info": ""
+  },
+  {
+    "id": "t21_mq24",
+    "type": "mqtt in",
+    "z": "t21",
+    "name": "Taster (MQTT)",
+    "x": 150,
+    "y": 580,
+    "topic": "werkstatt/taster",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "mqttb",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "wires": [
+      [
+        "t21_rbe25"
+      ]
+    ]
+  },
+  {
+    "id": "t21_rbe25",
+    "type": "rbe",
+    "z": "t21",
+    "name": "nur Änderungen",
+    "x": 360,
+    "y": 580,
+    "func": "rbe",
+    "gap": "",
+    "start": "",
+    "inout": "out",
+    "septopics": true,
+    "property": "payload",
+    "topi": "topic",
+    "wires": [
+      [
+        "t21_dly26"
+      ]
+    ]
+  },
+  {
+    "id": "t21_dly26",
+    "type": "delay",
+    "z": "t21",
+    "name": "höchstens 1 pro 5 s",
+    "x": 560,
+    "y": 580,
+    "pauseType": "rate",
+    "timeout": "1",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "5",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": true,
+    "allowrate": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "t21_dbg27"
+      ]
+    ]
+  },
+  {
+    "id": "t21_dbg27",
+    "type": "debug",
+    "z": "t21",
+    "name": "Taster",
+    "x": 760,
+    "y": 580,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "mqttb",
+    "type": "mqtt-broker",
+    "name": "Mosquitto",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "closeTopic": "",
+    "willTopic": ""
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

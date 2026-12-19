@@ -1,0 +1,282 @@
+[
+  {
+    "id": "sfNach",
+    "type": "subflow",
+    "name": "Nachlauflicht",
+    "info": "Bewegung (ON) schaltet ein Licht ein; nach NACHLAUF Sekunden ohne Bewegung aus.\n\nUmgebungsvariablen:\n- LICHT: Item des Lichts\n- NACHLAUF: Sekunden",
+    "category": "openHAB 5",
+    "in": [
+      {
+        "x": 60,
+        "y": 80,
+        "wires": [
+          {
+            "id": "sfN_sw"
+          }
+        ]
+      }
+    ],
+    "out": [
+      {
+        "x": 700,
+        "y": 80,
+        "wires": [
+          {
+            "id": "sfN_out",
+            "port": 0
+          }
+        ]
+      }
+    ],
+    "env": [
+      {
+        "name": "LICHT",
+        "type": "str",
+        "value": "",
+        "ui": {
+          "label": {
+            "de": "Licht-Item"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "str"
+            ]
+          }
+        }
+      },
+      {
+        "name": "NACHLAUF",
+        "type": "num",
+        "value": "60",
+        "ui": {
+          "label": {
+            "de": "Nachlauf (s)"
+          },
+          "type": "input",
+          "opts": {
+            "types": [
+              "num"
+            ]
+          }
+        }
+      }
+    ],
+    "meta": {},
+    "color": "#F4A261",
+    "icon": "font-awesome/fa-lightbulb-o",
+    "status": {
+      "x": 700,
+      "y": 140,
+      "wires": [
+        {
+          "id": "sfN_st",
+          "port": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "sfN_sw",
+    "type": "switch",
+    "z": "sfNach",
+    "name": "nur ON",
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "ON",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 1,
+    "x": 170,
+    "y": 80,
+    "wires": [
+      [
+        "sfN_tr"
+      ]
+    ]
+  },
+  {
+    "id": "sfN_tr",
+    "type": "trigger",
+    "z": "sfNach",
+    "name": "an, nach NACHLAUF aus",
+    "op1": "ON",
+    "op2": "OFF",
+    "op1type": "str",
+    "op2type": "str",
+    "duration": "${NACHLAUF}",
+    "extend": true,
+    "overrideDelay": false,
+    "units": "s",
+    "reset": "",
+    "bytopic": "all",
+    "topic": "topic",
+    "outputs": 1,
+    "x": 360,
+    "y": 80,
+    "wires": [
+      [
+        "sfN_out"
+      ]
+    ]
+  },
+  {
+    "id": "sfN_out",
+    "type": "openhab5-out",
+    "z": "sfNach",
+    "name": "Licht",
+    "server": "oh5cfg",
+    "item": "${LICHT}",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "x": 560,
+    "y": 80,
+    "wires": [
+      [
+        "sfN_st"
+      ]
+    ]
+  },
+  {
+    "id": "sfN_st",
+    "type": "change",
+    "z": "sfNach",
+    "name": "Status",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"fill\": payload = \"ON\" ? \"yellow\" : \"grey\", \"shape\": \"dot\", \"text\": $env(\"LICHT\") & \": \" & payload}",
+        "tot": "jsonata"
+      }
+    ],
+    "x": 560,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t20",
+    "type": "tab",
+    "label": "Kap. 20: Subflows",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "t20_cmt1",
+    "type": "comment",
+    "z": "t20",
+    "name": "Ein Subflow, zwei Lichter",
+    "x": 200,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "t20_in2",
+    "type": "openhab5-in",
+    "z": "t20",
+    "name": "Treppe Bewegung",
+    "x": 170,
+    "y": 100,
+    "server": "oh5cfg",
+    "item": "Treppe_Bewegung",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "t20_sf3"
+      ]
+    ]
+  },
+  {
+    "id": "t20_sf3",
+    "type": "subflow:sfNach",
+    "z": "t20",
+    "name": "Treppe",
+    "x": 420,
+    "y": 100,
+    "env": [
+      {
+        "name": "LICHT",
+        "value": "Treppe_Licht",
+        "type": "str"
+      },
+      {
+        "name": "NACHLAUF",
+        "value": "8",
+        "type": "num"
+      }
+    ],
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t20_in4",
+    "type": "openhab5-in",
+    "z": "t20",
+    "name": "Abstellraum Bewegung",
+    "x": 170,
+    "y": 170,
+    "server": "oh5cfg",
+    "item": "Abstellraum_Bewegung",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "t20_sf5"
+      ]
+    ]
+  },
+  {
+    "id": "t20_sf5",
+    "type": "subflow:sfNach",
+    "z": "t20",
+    "name": "Abstellraum",
+    "x": 420,
+    "y": 170,
+    "env": [
+      {
+        "name": "LICHT",
+        "value": "Abstellraum_Licht",
+        "type": "str"
+      },
+      {
+        "name": "NACHLAUF",
+        "value": "4",
+        "type": "num"
+      }
+    ],
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

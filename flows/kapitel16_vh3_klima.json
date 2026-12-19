@@ -1,0 +1,436 @@
+[
+  {
+    "id": "vh3",
+    "type": "tab",
+    "label": "VH 3: Klima und Energie",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "vh3_cmt1",
+    "type": "comment",
+    "z": "vh3",
+    "name": "Fenstermotor",
+    "x": 160,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "vh3_in2",
+    "type": "openhab5-in",
+    "z": "vh3",
+    "name": "Motor: Command",
+    "x": 150,
+    "y": 90,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Fenster_Motor",
+    "eventtype": "command",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "vh3_chg3"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_chg3",
+    "type": "change",
+    "z": "vh3",
+    "name": "Kontakt",
+    "x": 400,
+    "y": 90,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload = \"geschlossen\" ? \"CLOSED\" : \"OPEN\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh3_out4"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_out4",
+    "type": "openhab5-out",
+    "z": "vh3",
+    "name": "Fensterkontakt",
+    "x": 620,
+    "y": 90,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Fenster_Kontakt",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh3_cmt5",
+    "type": "comment",
+    "z": "vh3",
+    "name": "Raumklima alle 2 Minuten",
+    "x": 190,
+    "y": 160,
+    "info": ""
+  },
+  {
+    "id": "vh3_inj6",
+    "type": "inject",
+    "z": "vh3",
+    "name": "alle 2 min",
+    "x": 150,
+    "y": 210,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "120",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "vh3_fn7"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_fn7",
+    "type": "function",
+    "z": "vh3",
+    "name": "Raumklima",
+    "x": 380,
+    "y": 210,
+    "func": "// Alle zwei Minuten: Raumklima des virtuellen Hauses weiterrechnen.\n// Die Werte kommen aus dem Zustandsspiegel (Tab \"VH 0\"), ON/OPEN sind dort true.\nconst h = global.get(\"haus\");\nif (!h) return null;                                 // Spiegel noch leer (gerade gestartet)\nconst raus = [];                                     // alle Updates sammeln\nconst setze = (item, wert) => raus.push({ topic: item, payload: wert });\nconst r1 = (x) => x.toFixed(1);\n\n// Wohnzimmer: Fußbodenheizung mit Hysterese, die Temperatur läuft etwas nach\nlet ist = h.Wohnzimmer_Thermostat_Ist;\nconst soll = h.Wohnzimmer_Thermostat_Soll;\nist += h.Wohnzimmer_Thermostat_Heizen ? 0.05 + Math.random() * 0.1\n                                      : -0.03 - Math.random() * 0.08;\nif (h.Wohnzimmer_Fenster_Kontakt) ist -= 0.2;      // Fenster offen\nist = Math.max(18.5, Math.min(21.5, ist));\nsetze(\"Wohnzimmer_Thermostat_Ist\", r1(ist) + \" °C\");\nlet heizt = h.Wohnzimmer_Thermostat_Heizen;\nif (ist < soll - 0.5) heizt = true;\nif (ist > soll) heizt = false;\nsetze(\"Wohnzimmer_Thermostat_Heizen\", heizt ? \"ON\" : \"OFF\");\nsetze(\"Technik_Waermepumpe_Leistung\", heizt ? \"850 W\" : \"15 W\");\nsetze(\"Technik_Waermepumpe_Vorlauf\", heizt ? \"32.5 °C\" : \"24.0 °C\");\nsetze(\"Technik_Waermepumpe_COP\", 3.2 + Math.random() * 0.9);\n\n// CO₂ steigt bei geschlossenem Fenster, fällt bei offenem\nlet co2 = h.Wohnzimmer_Raumluft_CO2;\nif (h.Wohnzimmer_Fenster_Kontakt) co2 = Math.max(420, co2 - 120);\nelse co2 = Math.min(1800, co2 + 15 + Math.floor(Math.random() * 20));\nsetze(\"Wohnzimmer_Raumluft_CO2\", co2 + \" ppm\");\n\n// Schlafzimmer: Klimaanlage kühlt in Richtung Soll\nlet temp = h.Schlafzimmer_Temperatur;\nif (h.Schlafzimmer_Klimaanlage_Schalter) {\n    temp -= Math.sign(temp - h.Schlafzimmer_Klimaanlage_Soll) * 0.2;\n} else temp += (Math.random() - 0.5) * 0.2;\nsetze(\"Schlafzimmer_Temperatur\", r1(temp) + \" °C\");\n\n// Luftfeuchte, Feinstaub, Kühlschrank\nlet feucht = h.Schlafzimmer_Luftfeuchte;\nfeucht = h.Schlafzimmer_Luftbefeuchter_Schalter ? Math.min(55, feucht + 1)\n                                                : Math.max(30, feucht - 0.3);\nsetze(\"Schlafzimmer_Luftfeuchte\", Math.round(feucht) + \" %\");\nlet bad = h.Bad_Luftfeuchte;\nbad = h.Bad_Luftentfeuchter_Schalter ? Math.max(45, bad - 2) : Math.min(75, bad + 0.5);\nsetze(\"Bad_Luftfeuchte\", Math.round(bad) + \" %\");\nlet pm = h.Schlafzimmer_Luftreiniger_Feinstaub;\npm = h.Schlafzimmer_Luftreiniger_Schalter ? Math.max(3, pm * 0.7)\n                                          : Math.min(40, pm + Math.random() * 2);\nsetze(\"Schlafzimmer_Luftreiniger_Feinstaub\", Math.round(pm) + \" µg/m³\");\nsetze(\"Kueche_Kuehlschrank_Temperatur\",\n      r1(h.Kueche_Kuehlschrank_Tuer ? 8.0 : 4.6 + Math.random()) + \" °C\");\nreturn [raus];                                       // ein Array: alles an Ausgang 1\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "vh3_out8"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_out8",
+    "type": "openhab5-out",
+    "z": "vh3",
+    "name": "Updates (msg.topic)",
+    "x": 620,
+    "y": 210,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh3_cmt9",
+    "type": "comment",
+    "z": "vh3",
+    "name": "Wetter und Energie alle 5 Minuten",
+    "x": 220,
+    "y": 280,
+    "info": ""
+  },
+  {
+    "id": "vh3_inj10",
+    "type": "inject",
+    "z": "vh3",
+    "name": "alle 5 min",
+    "x": 150,
+    "y": 330,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "300",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "vh3_fn12"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_sys11",
+    "type": "openhab5-system",
+    "z": "vh3",
+    "name": "System started",
+    "x": 150,
+    "y": 380,
+    "server": "oh5cfg",
+    "startlevel": 100,
+    "ondeploy": true,
+    "wires": [
+      [
+        "vh3_dly14"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_fn12",
+    "type": "function",
+    "z": "vh3",
+    "name": "Wetter und Energie",
+    "x": 420,
+    "y": 350,
+    "func": "// Alle fünf Minuten und beim Start: Wetter, Photovoltaik und Zähler.\nconst h = global.get(\"haus\");\nif (!h) return null;                                 // Spiegel noch leer (gerade gestartet)\nconst raus = [];\nconst setze = (item, wert) => raus.push({ topic: item, payload: wert });\nconst jetzt = new Date();\nconst stunde = jetzt.getHours() + jetzt.getMinutes() / 60;\nconst sonne = Math.max(0, Math.sin((stunde - 7) / 12 * Math.PI));\n\nsetze(\"Garten_Temperatur\", (4 + 9 * sonne + Math.random()).toFixed(1) + \" °C\");\nsetze(\"Garten_Wind\", (Math.random() * 25).toFixed(1) + \" km/h\");\nconst pv = Math.round(6000 * sonne * (0.7 + Math.random() * 0.3));\nsetze(\"Technik_PV_Leistung\", pv + \" W\");\nconst pvHeute = stunde < 0.1 ? 0 : h.Technik_PV_Heute + pv / 12000;\nsetze(\"Technik_PV_Heute\", pvHeute.toFixed(2) + \" kWh\");\nconst verbrauch = (h.gVH_Verbrauch || 0) + 250;\nconst netz = verbrauch - pv;\nsetze(\"Technik_Smartmeter_Netz\", Math.round(netz) + \" W\");\nif (netz > 0) {\n    const zaehler = h.Technik_Smartmeter_Zaehler + netz / 12000;\n    setze(\"Technik_Smartmeter_Zaehler\", zaehler.toFixed(1) + \" kWh\");\n}\nsetze(\"Technik_Wasserzaehler_Stand\",\n      (h.Technik_Wasserzaehler_Stand + Math.random() * 0.004).toFixed(3) + \" m³\");\nif (Math.floor(Math.random() * 10) === 0) {            // jedes zehnte Mal regnet es\n    setze(\"Garten_Regen\", (h.Garten_Regen + 0.4).toFixed(1) + \" mm\");\n}\nreturn [raus];\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "vh3_out13"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_out13",
+    "type": "openhab5-out",
+    "z": "vh3",
+    "name": "Updates (msg.topic)",
+    "x": 660,
+    "y": 350,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh3_dly14",
+    "type": "delay",
+    "z": "vh3",
+    "name": "2 s",
+    "x": 330,
+    "y": 380,
+    "pauseType": "delay",
+    "timeout": "2",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "vh3_fn12"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_cmt15",
+    "type": "comment",
+    "z": "vh3",
+    "name": "Steckdose",
+    "x": 150,
+    "y": 440,
+    "info": ""
+  },
+  {
+    "id": "vh3_in16",
+    "type": "openhab5-in",
+    "z": "vh3",
+    "name": "Steckdose geändert",
+    "x": 150,
+    "y": 490,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Steckdose_Schalter",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "vh3_chg17"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_chg17",
+    "type": "change",
+    "z": "vh3",
+    "name": "Leistung",
+    "x": 400,
+    "y": 490,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload = \"ON\" ? \"42.5 W\" : \"0 W\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh3_out18"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_out18",
+    "type": "openhab5-out",
+    "z": "vh3",
+    "name": "Leistung",
+    "x": 620,
+    "y": 490,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Steckdose_Leistung",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh3_cmt19",
+    "type": "comment",
+    "z": "vh3",
+    "name": "Steckdose zählt Energie",
+    "x": 200,
+    "y": 560,
+    "info": ""
+  },
+  {
+    "id": "vh3_inj20",
+    "type": "inject",
+    "z": "vh3",
+    "name": "jede Minute",
+    "x": 150,
+    "y": 610,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "60",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "vh3_chg21"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_chg21",
+    "type": "change",
+    "z": "vh3",
+    "name": "kWh",
+    "x": 390,
+    "y": 610,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "$formatNumber($globalContext(\"haus\").Wohnzimmer_Steckdose_Energie + $globalContext(\"haus\").Wohnzimmer_Steckdose_Leistung / 60000, \"0.000\") & \" kWh\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh3_out22"
+      ]
+    ]
+  },
+  {
+    "id": "vh3_out22",
+    "type": "openhab5-out",
+    "z": "vh3",
+    "name": "Energie",
+    "x": 620,
+    "y": 610,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Steckdose_Energie",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

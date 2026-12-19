@@ -1,0 +1,788 @@
+[
+  {
+    "id": "t15",
+    "type": "tab",
+    "label": "Kap. 15: Abläufe steuern",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "t15_cmt1",
+    "type": "comment",
+    "z": "t15",
+    "name": "Ein Trigger, zwei Regeln",
+    "x": 230,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "t15_in2",
+    "type": "openhab5-in",
+    "z": "t15",
+    "name": "Klingel → ON",
+    "x": 170,
+    "y": 100,
+    "server": "oh5cfg",
+    "item": "Diele_Klingel_Taster",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "ON",
+    "from": "",
+    "wires": [
+      [
+        "t15_chg3",
+        "t15_chg5"
+      ]
+    ]
+  },
+  {
+    "id": "t15_chg3",
+    "type": "change",
+    "z": "t15",
+    "name": "Regel 1: Flurlicht an",
+    "x": 420,
+    "y": 80,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "ON",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t15_out4"
+      ]
+    ]
+  },
+  {
+    "id": "t15_out4",
+    "type": "openhab5-out",
+    "z": "t15",
+    "name": "Flurlicht",
+    "x": 660,
+    "y": 80,
+    "server": "oh5cfg",
+    "item": "Flur_Licht",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t15_chg5",
+    "type": "change",
+    "z": "t15",
+    "name": "Regel 2: Musik leiser",
+    "x": 420,
+    "y": 130,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "10",
+        "tot": "num"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t15_out6"
+      ]
+    ]
+  },
+  {
+    "id": "t15_out6",
+    "type": "openhab5-out",
+    "z": "t15",
+    "name": "Lautstärke",
+    "x": 660,
+    "y": 130,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Soundsystem_Lautstaerke",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t15_cmt7",
+    "type": "comment",
+    "z": "t15",
+    "name": "Parallel: alles gleichzeitig",
+    "x": 230,
+    "y": 190,
+    "info": ""
+  },
+  {
+    "id": "t15_inj8",
+    "type": "inject",
+    "z": "t15",
+    "name": "Gute Nacht (parallel)",
+    "x": 150,
+    "y": 260,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "t15_chg9",
+        "t15_chg10",
+        "t15_chg11"
+      ]
+    ]
+  },
+  {
+    "id": "t15_chg9",
+    "type": "change",
+    "z": "t15",
+    "name": "Rollladen runter",
+    "x": 390,
+    "y": 220,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "DOWN",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t15_out12"
+      ]
+    ]
+  },
+  {
+    "id": "t15_chg10",
+    "type": "change",
+    "z": "t15",
+    "name": "Licht aus",
+    "x": 390,
+    "y": 260,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "OFF",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t15_out13"
+      ]
+    ]
+  },
+  {
+    "id": "t15_chg11",
+    "type": "change",
+    "z": "t15",
+    "name": "Musik Pause",
+    "x": 390,
+    "y": 300,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "PAUSE",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t15_out14"
+      ]
+    ]
+  },
+  {
+    "id": "t15_out12",
+    "type": "openhab5-out",
+    "z": "t15",
+    "name": "Rollladen",
+    "x": 620,
+    "y": 220,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Rollladen_Position",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t15_out13",
+    "type": "openhab5-out",
+    "z": "t15",
+    "name": "Deckenlampe",
+    "x": 620,
+    "y": 260,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Deckenlampe_Schalter",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t15_out14",
+    "type": "openhab5-out",
+    "z": "t15",
+    "name": "Soundsystem",
+    "x": 620,
+    "y": 300,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Soundsystem_Player",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t15_cmt15",
+    "type": "comment",
+    "z": "t15",
+    "name": "Sequenziell: eins nach dem anderen",
+    "x": 230,
+    "y": 360,
+    "info": ""
+  },
+  {
+    "id": "t15_inj16",
+    "type": "inject",
+    "z": "t15",
+    "name": "Gute Nacht (nacheinander)",
+    "x": 150,
+    "y": 420,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "t15_chg17"
+      ]
+    ]
+  },
+  {
+    "id": "t15_chg17",
+    "type": "change",
+    "z": "t15",
+    "name": "Rollladen runter",
+    "x": 380,
+    "y": 420,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "DOWN",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t15_out18"
+      ]
+    ]
+  },
+  {
+    "id": "t15_out18",
+    "type": "openhab5-out",
+    "z": "t15",
+    "name": "Rollladen",
+    "x": 560,
+    "y": 420,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Rollladen_Position",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      [
+        "t15_dly19"
+      ]
+    ]
+  },
+  {
+    "id": "t15_dly19",
+    "type": "delay",
+    "z": "t15",
+    "name": "2 s",
+    "x": 720,
+    "y": 420,
+    "pauseType": "delay",
+    "timeout": "2",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "t15_chg20"
+      ]
+    ]
+  },
+  {
+    "id": "t15_chg20",
+    "type": "change",
+    "z": "t15",
+    "name": "Licht aus",
+    "x": 380,
+    "y": 480,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "OFF",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t15_out21"
+      ]
+    ]
+  },
+  {
+    "id": "t15_out21",
+    "type": "openhab5-out",
+    "z": "t15",
+    "name": "Deckenlampe",
+    "x": 560,
+    "y": 480,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Deckenlampe_Schalter",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      [
+        "t15_dly22"
+      ]
+    ]
+  },
+  {
+    "id": "t15_dly22",
+    "type": "delay",
+    "z": "t15",
+    "name": "2 s",
+    "x": 720,
+    "y": 480,
+    "pauseType": "delay",
+    "timeout": "2",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "second",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": false,
+    "allowrate": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "t15_chg23"
+      ]
+    ]
+  },
+  {
+    "id": "t15_chg23",
+    "type": "change",
+    "z": "t15",
+    "name": "Musik Pause",
+    "x": 380,
+    "y": 540,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "PAUSE",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t15_out24"
+      ]
+    ]
+  },
+  {
+    "id": "t15_out24",
+    "type": "openhab5-out",
+    "z": "t15",
+    "name": "Soundsystem",
+    "x": 560,
+    "y": 540,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Soundsystem_Player",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t15_cmt25",
+    "type": "comment",
+    "z": "t15",
+    "name": "Regel ein- und ausschalten (ohne Deploy)",
+    "x": 230,
+    "y": 600,
+    "info": ""
+  },
+  {
+    "id": "t15_inj26",
+    "type": "inject",
+    "z": "t15",
+    "name": "Regel an",
+    "x": 150,
+    "y": 650,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "true",
+    "payloadType": "bool",
+    "wires": [
+      [
+        "t15_chg28"
+      ]
+    ]
+  },
+  {
+    "id": "t15_inj27",
+    "type": "inject",
+    "z": "t15",
+    "name": "Regel aus",
+    "x": 150,
+    "y": 700,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "false",
+    "payloadType": "bool",
+    "wires": [
+      [
+        "t15_chg28"
+      ]
+    ]
+  },
+  {
+    "id": "t15_chg28",
+    "type": "change",
+    "z": "t15",
+    "name": "flow.regelAktiv",
+    "x": 340,
+    "y": 675,
+    "rules": [
+      {
+        "t": "set",
+        "p": "regelAktiv",
+        "pt": "flow",
+        "to": "payload",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t15_in29",
+    "type": "openhab5-in",
+    "z": "t15",
+    "name": "Flur_Bewegung → ON",
+    "x": 170,
+    "y": 760,
+    "server": "oh5cfg",
+    "item": "Flur_Bewegung",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "ON",
+    "from": "",
+    "wires": [
+      [
+        "t15_sw30"
+      ]
+    ]
+  },
+  {
+    "id": "t15_sw30",
+    "type": "switch",
+    "z": "t15",
+    "name": "aktiv?",
+    "x": 400,
+    "y": 760,
+    "property": "regelAktiv",
+    "propertyType": "flow",
+    "rules": [
+      {
+        "t": "true"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 1,
+    "wires": [
+      [
+        "t15_chg31"
+      ]
+    ]
+  },
+  {
+    "id": "t15_chg31",
+    "type": "change",
+    "z": "t15",
+    "name": "Treppenlicht an",
+    "x": 580,
+    "y": 760,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "ON",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t15_out32"
+      ]
+    ]
+  },
+  {
+    "id": "t15_out32",
+    "type": "openhab5-out",
+    "z": "t15",
+    "name": "Treppenlicht",
+    "x": 780,
+    "y": 760,
+    "server": "oh5cfg",
+    "item": "Treppe_Licht",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t15_cmt33",
+    "type": "comment",
+    "z": "t15",
+    "name": "Links: Flows verbinden ohne Kabel",
+    "x": 220,
+    "y": 830,
+    "info": ""
+  },
+  {
+    "id": "t15_lo34",
+    "type": "link out",
+    "z": "t15",
+    "name": "zu: Meldung",
+    "x": 400,
+    "y": 880,
+    "mode": "link",
+    "links": [
+      "t15_li36"
+    ]
+  },
+  {
+    "id": "t15_inj35",
+    "type": "inject",
+    "z": "t15",
+    "name": "Meldung senden",
+    "x": 170,
+    "y": 880,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "Hallo aus Kap. 15",
+    "payloadType": "str",
+    "wires": [
+      [
+        "t15_lo34"
+      ]
+    ]
+  },
+  {
+    "id": "t15_li36",
+    "type": "link in",
+    "z": "t15",
+    "name": "Meldung",
+    "x": 640,
+    "y": 880,
+    "links": [
+      "t15_lo34"
+    ],
+    "wires": [
+      [
+        "t15_dbg37"
+      ]
+    ]
+  },
+  {
+    "id": "t15_dbg37",
+    "type": "debug",
+    "z": "t15",
+    "name": "Meldungen",
+    "x": 820,
+    "y": 880,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

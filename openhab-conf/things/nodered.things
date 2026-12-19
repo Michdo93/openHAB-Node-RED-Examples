@@ -1,0 +1,5 @@
+// Kapitel 9 und 12: echte Things für Thing-Trigger – simuliert vom Virtual Device Binding
+Bridge virtualdevice:gateway:nodered "Gateway Node-RED-Buch" [ updateInterval=10, seed=7 ] {
+    Thing plug   kaffeemaschine "Kaffeemaschine"  [ ratedPower=1400 ]
+    Thing sensor werkstatt      "Raumklima Werkstatt"
+}

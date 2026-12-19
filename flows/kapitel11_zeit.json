@@ -1,0 +1,369 @@
+[
+  {
+    "id": "t11zt",
+    "type": "tab",
+    "label": "Kap. 11: Zeit",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "t11zt_cmt1",
+    "type": "comment",
+    "z": "t11zt",
+    "name": "inject: feste Uhrzeiten und Intervalle",
+    "x": 160,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "t11zt_inj2",
+    "type": "inject",
+    "z": "t11zt",
+    "name": "Mitternacht",
+    "x": 160,
+    "y": 90,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "00 00 * * *",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "Mitternacht",
+    "payloadType": "str",
+    "wires": [
+      [
+        "t11zt_dbg6"
+      ]
+    ]
+  },
+  {
+    "id": "t11zt_inj3",
+    "type": "inject",
+    "z": "t11zt",
+    "name": "Mittag",
+    "x": 160,
+    "y": 140,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "00 12 * * *",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "Mittag",
+    "payloadType": "str",
+    "wires": [
+      [
+        "t11zt_dbg6"
+      ]
+    ]
+  },
+  {
+    "id": "t11zt_inj4",
+    "type": "inject",
+    "z": "t11zt",
+    "name": "8:00 werktags",
+    "x": 160,
+    "y": 190,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "00 08 * * 1,2,3,4,5",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "8 Uhr",
+    "payloadType": "str",
+    "wires": [
+      [
+        "t11zt_dbg6"
+      ]
+    ]
+  },
+  {
+    "id": "t11zt_inj5",
+    "type": "inject",
+    "z": "t11zt",
+    "name": "alle 20 s",
+    "x": 160,
+    "y": 240,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "20",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "Intervall",
+    "payloadType": "str",
+    "wires": [
+      [
+        "t11zt_dbg6"
+      ]
+    ]
+  },
+  {
+    "id": "t11zt_dbg6",
+    "type": "debug",
+    "z": "t11zt",
+    "name": "Zeit",
+    "x": 440,
+    "y": 160,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t11zt_cmt7",
+    "type": "comment",
+    "z": "t11zt",
+    "name": "cron-plus: Cron-Ausdrücke wie in openHAB",
+    "x": 170,
+    "y": 300,
+    "info": ""
+  },
+  {
+    "id": "t11zt_cron8",
+    "type": "cronplus",
+    "z": "t11zt",
+    "name": "Zeitpläne",
+    "x": 170,
+    "y": 350,
+    "outputField": "payload",
+    "timeZone": "",
+    "storeName": "",
+    "commandResponseMsgOutput": "output1",
+    "defaultLocation": "",
+    "defaultLocationType": "default",
+    "outputs": 1,
+    "options": [
+      {
+        "name": "werktags 6:30",
+        "topic": "werktags 6:30",
+        "payloadType": "str",
+        "payload": "werktags 6:30",
+        "expressionType": "cron",
+        "expression": "0 30 6 * * 1-5",
+        "location": "",
+        "offset": "0",
+        "solarType": "all",
+        "solarEvents": "sunrise,sunset"
+      },
+      {
+        "name": "jede Viertelstunde",
+        "topic": "jede Viertelstunde",
+        "payloadType": "str",
+        "payload": "Viertelstunde",
+        "expressionType": "cron",
+        "expression": "0 0/15 * * * *",
+        "location": "",
+        "offset": "0",
+        "solarType": "all",
+        "solarEvents": "sunrise,sunset"
+      },
+      {
+        "name": "alle 10 s",
+        "topic": "alle 10 s",
+        "payloadType": "str",
+        "payload": "alle 10 s",
+        "expressionType": "cron",
+        "expression": "0/10 * * * * *",
+        "location": "",
+        "offset": "0",
+        "solarType": "all",
+        "solarEvents": "sunrise,sunset"
+      }
+    ],
+    "wires": [
+      [
+        "t11zt_dbg9"
+      ]
+    ]
+  },
+  {
+    "id": "t11zt_dbg9",
+    "type": "debug",
+    "z": "t11zt",
+    "name": "Cron",
+    "x": 440,
+    "y": 350,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t11zt_cmt10",
+    "type": "comment",
+    "z": "t11zt",
+    "name": "openhab5 time: Time is <item>",
+    "x": 190,
+    "y": 410,
+    "info": ""
+  },
+  {
+    "id": "t11zt_tm11",
+    "type": "openhab5-time",
+    "z": "t11zt",
+    "name": "Backofen fertig",
+    "x": 180,
+    "y": 460,
+    "server": "oh5cfg",
+    "item": "Kueche_Backofen_Ende",
+    "timeonly": false,
+    "offset": 0,
+    "wires": [
+      [
+        "t11zt_chg13"
+      ]
+    ]
+  },
+  {
+    "id": "t11zt_tm12",
+    "type": "openhab5-time",
+    "z": "t11zt",
+    "name": "10 min vor dem Wecker",
+    "x": 180,
+    "y": 510,
+    "server": "oh5cfg",
+    "item": "Wecker_Zeit",
+    "timeonly": true,
+    "offset": -600,
+    "wires": [
+      [
+        "t11zt_chg14"
+      ]
+    ]
+  },
+  {
+    "id": "t11zt_chg13",
+    "type": "change",
+    "z": "t11zt",
+    "name": "Text",
+    "x": 440,
+    "y": 460,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"Backofen ist fertig\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t11zt_dbg16"
+      ]
+    ]
+  },
+  {
+    "id": "t11zt_chg14",
+    "type": "change",
+    "z": "t11zt",
+    "name": "Licht langsam an",
+    "x": 440,
+    "y": 510,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "30",
+        "tot": "num"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t11zt_out15"
+      ]
+    ]
+  },
+  {
+    "id": "t11zt_out15",
+    "type": "openhab5-out",
+    "z": "t11zt",
+    "name": "Flur gedimmt",
+    "x": 660,
+    "y": 510,
+    "server": "oh5cfg",
+    "item": "Flur_Dimmer",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t11zt_dbg16",
+    "type": "debug",
+    "z": "t11zt",
+    "name": "Zeit-Item",
+    "x": 660,
+    "y": 460,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

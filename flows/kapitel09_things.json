@@ -1,0 +1,361 @@
+[
+  {
+    "id": "t09th",
+    "type": "tab",
+    "label": "Kap. 9: Things, Channels, System",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "t09th_cmt1",
+    "type": "comment",
+    "z": "t09th",
+    "name": "Thing-Status: changed (alle Things des Buchs)",
+    "x": 160,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "t09th_th2",
+    "type": "openhab5-thing",
+    "z": "t09th",
+    "name": "Things geändert",
+    "x": 170,
+    "y": 90,
+    "server": "oh5cfg",
+    "thing": "virtualdevice:*:nodered:*",
+    "eventtype": "statuschanged",
+    "initial": false,
+    "to": "",
+    "wires": [
+      [
+        "t09th_chg3"
+      ]
+    ],
+    "from": ""
+  },
+  {
+    "id": "t09th_chg3",
+    "type": "change",
+    "z": "t09th",
+    "name": "Text",
+    "x": 420,
+    "y": 90,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "$split(topic, \":\")[-1] & \": \" & oldValue & \" → \" & payload",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t09th_dbg4"
+      ]
+    ]
+  },
+  {
+    "id": "t09th_dbg4",
+    "type": "debug",
+    "z": "t09th",
+    "name": "Thing-Status",
+    "x": 640,
+    "y": 90,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t09th_cmt5",
+    "type": "comment",
+    "z": "t09th",
+    "name": "Nur Störungen: changed to OFFLINE",
+    "x": 160,
+    "y": 150,
+    "info": ""
+  },
+  {
+    "id": "t09th_th6",
+    "type": "openhab5-thing",
+    "z": "t09th",
+    "name": "Thing gestört",
+    "x": 170,
+    "y": 200,
+    "server": "oh5cfg",
+    "thing": "virtualdevice:*:nodered:*",
+    "eventtype": "statuschanged",
+    "initial": false,
+    "to": "OFFLINE,UNINITIALIZED",
+    "wires": [
+      [
+        "t09th_chg7"
+      ]
+    ],
+    "from": ""
+  },
+  {
+    "id": "t09th_chg7",
+    "type": "change",
+    "z": "t09th",
+    "name": "Text",
+    "x": 420,
+    "y": 200,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"Störung: \" & $split(topic, \":\")[-1] & \" ist \" & payload & \" (\" & detail & \")\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t09th_dbg8"
+      ]
+    ]
+  },
+  {
+    "id": "t09th_dbg8",
+    "type": "debug",
+    "z": "t09th",
+    "name": "Störung",
+    "x": 640,
+    "y": 200,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t09th_cmt9",
+    "type": "comment",
+    "z": "t09th",
+    "name": "Channel-Trigger: Sonnenaufgang (Astro-Binding)",
+    "x": 170,
+    "y": 260,
+    "info": ""
+  },
+  {
+    "id": "t09th_ch10",
+    "type": "openhab5-channel",
+    "z": "t09th",
+    "name": "Sonnenaufgang",
+    "x": 170,
+    "y": 310,
+    "server": "oh5cfg",
+    "channel": "astro:sun:local:rise#event",
+    "event": "START",
+    "wires": [
+      [
+        "t09th_chg11"
+      ]
+    ]
+  },
+  {
+    "id": "t09th_chg11",
+    "type": "change",
+    "z": "t09th",
+    "name": "Text",
+    "x": 420,
+    "y": 310,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"Die Sonne geht auf\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t09th_dbg12"
+      ]
+    ]
+  },
+  {
+    "id": "t09th_dbg12",
+    "type": "debug",
+    "z": "t09th",
+    "name": "Astro",
+    "x": 640,
+    "y": 310,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t09th_cmt13",
+    "type": "comment",
+    "z": "t09th",
+    "name": "System started",
+    "x": 150,
+    "y": 370,
+    "info": ""
+  },
+  {
+    "id": "t09th_sys14",
+    "type": "openhab5-system",
+    "z": "t09th",
+    "name": "openHAB gestartet",
+    "x": 170,
+    "y": 420,
+    "server": "oh5cfg",
+    "startlevel": 100,
+    "ondeploy": false,
+    "wires": [
+      [
+        "t09th_chg15"
+      ]
+    ]
+  },
+  {
+    "id": "t09th_chg15",
+    "type": "change",
+    "z": "t09th",
+    "name": "Text",
+    "x": 420,
+    "y": 420,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"openHAB läuft (Startlevel \" & payload & \")\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t09th_dbg16"
+      ]
+    ]
+  },
+  {
+    "id": "t09th_dbg16",
+    "type": "debug",
+    "z": "t09th",
+    "name": "System",
+    "x": 640,
+    "y": 420,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t09th_cmt17",
+    "type": "comment",
+    "z": "t09th",
+    "name": "Eigener Eventstream: Items angelegt oder gelöscht",
+    "x": 170,
+    "y": 480,
+    "info": ""
+  },
+  {
+    "id": "t09th_ev18",
+    "type": "openhab5-events",
+    "z": "t09th",
+    "name": "Item-Änderungen",
+    "x": 190,
+    "y": 530,
+    "server": "oh5cfg",
+    "topics": "openhab/items/*/added,openhab/items/*/removed",
+    "wires": [
+      [
+        "t09th_chg19"
+      ]
+    ]
+  },
+  {
+    "id": "t09th_chg19",
+    "type": "change",
+    "z": "t09th",
+    "name": "Text",
+    "x": 420,
+    "y": 530,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "event & \": \" & name",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t09th_dbg20"
+      ]
+    ]
+  },
+  {
+    "id": "t09th_dbg20",
+    "type": "debug",
+    "z": "t09th",
+    "name": "Items",
+    "x": 640,
+    "y": 530,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

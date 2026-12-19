@@ -1,28 +1,42 @@
 // Items für das Buch "openHAB & Node-RED"
 // Nach $OPENHAB_CONF/items/ kopieren. Alle Items sind virtuell (ohne Gerät) –
 // Node-RED, Skripte oder du selbst setzen ihre States.
+// Dazu kommen die Items des virtuellen Hauses (openHAB-Virtual-Smart-Home).
 
-Group gFlur  "Flur"  <corridor>
-Group gKeller "Keller" <cellar>
+Group gFlur      "Flur"           <corridor>
+Group gKeller    "Keller"         <cellar>
+Group gNachlauf  "Nachlauflicht"  <light>     // Kapitel 20: Subflow
 
-// Kapitel 6 und 7: Bewegungsmelder schaltet Licht (Regel in Node-RED)
+// Kapitel 12 bis 14: Bewegungsmelder schaltet Licht (Regeln in Node-RED)
 Switch Flur_Bewegung     "Bewegung im Flur"                   <motion>  (gFlur)
 Switch Flur_Licht        "Flurlicht"                          <light>   (gFlur)
-Dimmer Flur_Dimmer       "Flurlicht gedimmt [%d %%]"          <light>   (gFlur)  // Kap. 7
+Dimmer Flur_Dimmer       "Flurlicht gedimmt [%d %%]"          <light>   (gFlur)
 Number Flur_Helligkeit   "Helligkeit im Flur [%d lx]"         <sun>     (gFlur)
 Switch Flur_Automatik    "Automatik Flurlicht"                <switch>  (gFlur)
 
-// Kapitel 8: dieselbe Regel in Rules DSL (zum Vergleich)
+// Kapitel 17: dieselbe Regel in Rules DSL (zum Vergleich)
 Switch Keller_Bewegung   "Bewegung im Keller"                 <motion>  (gKeller)
 Switch Keller_Licht      "Kellerlicht"                        <light>   (gKeller)
 
-// Kapitel 10: Werte, die über MQTT und Node-RED ankommen (Gateway)
+// Kapitel 11 und 12: Zeit aus einem DateTime-Item
+DateTime Wecker_Zeit     "Wecker [%1$tH:%1$tM]"               <time>
+
+// Kapitel 19: Zähler, den Node-RED über Neustarts hinweg behält
+Number Klingel_Zaehler   "Klingeln heute [%d]"                <bell>
+
+// Kapitel 20: zwei Nachlauflichter aus demselben Subflow
+Switch Treppe_Bewegung       "Bewegung Treppe"                <motion>  (gNachlauf)
+Switch Treppe_Licht          "Treppenlicht"                   <light>   (gNachlauf)
+Switch Abstellraum_Bewegung  "Bewegung Abstellraum"           <motion>  (gNachlauf)
+Switch Abstellraum_Licht     "Licht Abstellraum"              <light>   (gNachlauf)
+
+// Kapitel 23: Werte, die über MQTT und Node-RED ankommen (Gateway)
 Number:Temperature Balkon_Temperatur "Balkon [%.1f %unit%]"   <temperature>
 Number Balkon_Luftfeuchte  "Balkon Luftfeuchte [%d %%]"       <humidity>
 Switch Werkstatt_Steckdose "Steckdose Werkstatt"              <poweroutlet>
 
-// Kapitel 11: Webhook
+// Kapitel 24: Webhook
 String NodeRED_Webhook   "Letzter Webhook [%s]"               <network>
 
-// Kapitel 11: Rätsel über eine Antwortdatei (Idee aus einem Escape-Room-Workshop)
+// Kapitel 24: Rätsel über eine Antwortdatei (Idee aus einem Escape-Room-Workshop)
 Switch Raetsel_Geloest   "Rätsel gelöst"                      <lock>

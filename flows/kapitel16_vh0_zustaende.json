@@ -1,0 +1,66 @@
+[
+  {
+    "id": "vh0",
+    "type": "tab",
+    "label": "VH 0: Zustände",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "vh0_in1",
+    "type": "openhab5-in",
+    "z": "vh0",
+    "name": "alle Items",
+    "x": 150,
+    "y": 80,
+    "server": "oh5cfg",
+    "item": "*",
+    "eventtype": "statechanged",
+    "initial": true,
+    "convert": true,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "vh0_fn2"
+      ]
+    ]
+  },
+  {
+    "id": "vh0_fn2",
+    "type": "function",
+    "z": "vh0",
+    "name": "im Spiegel merken",
+    "x": 400,
+    "y": 80,
+    "func": "// Merkt sich den aktuellen State jedes Items im globalen Kontext.\n// Regeln, die viele Items lesen, holen ihre Werte dann von hier.\nconst haus = global.get(\"haus\") || {};\nhaus[msg.topic] = msg.payload;\nglobal.set(\"haus\", haus);\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh0_cmt3",
+    "type": "comment",
+    "z": "vh0",
+    "name": "Spiegel aller Items für die Rechen-Regeln (Kapitel 16 und 19)",
+    "x": 220,
+    "y": 140,
+    "info": ""
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

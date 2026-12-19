@@ -1,0 +1,210 @@
+[
+  {
+    "id": "t19",
+    "type": "tab",
+    "label": "Kap. 19: Kontext und Persistenz",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "t19_cmt1",
+    "type": "comment",
+    "z": "t19",
+    "name": "Klingelzähler, der einen Neustart überlebt",
+    "x": 210,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "t19_in2",
+    "type": "openhab5-in",
+    "z": "t19",
+    "name": "Klingel → ON",
+    "x": 160,
+    "y": 100,
+    "server": "oh5cfg",
+    "item": "Diele_Klingel_Taster",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "ON",
+    "from": "",
+    "wires": [
+      [
+        "t19_fn3"
+      ]
+    ]
+  },
+  {
+    "id": "t19_fn3",
+    "type": "function",
+    "z": "t19",
+    "name": "zählen",
+    "x": 390,
+    "y": 100,
+    "func": "// \"datei\" ist der Speicher aus settings.js (localfilesystem) – überlebt Neustarts.\nconst anzahl = (flow.get(\"klingeln\", \"datei\") || 0) + 1;\nflow.set(\"klingeln\", anzahl, \"datei\");\nmsg.payload = anzahl;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "t19_out4"
+      ]
+    ]
+  },
+  {
+    "id": "t19_out4",
+    "type": "openhab5-out",
+    "z": "t19",
+    "name": "Klingel_Zaehler",
+    "x": 600,
+    "y": 100,
+    "server": "oh5cfg",
+    "item": "Klingel_Zaehler",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t19_cron5",
+    "type": "cronplus",
+    "z": "t19",
+    "name": "Mitternacht",
+    "x": 160,
+    "y": 170,
+    "outputField": "payload",
+    "timeZone": "",
+    "storeName": "",
+    "commandResponseMsgOutput": "output1",
+    "defaultLocation": "",
+    "defaultLocationType": "default",
+    "outputs": 1,
+    "options": [
+      {
+        "name": "mitternacht",
+        "topic": "mitternacht",
+        "payloadType": "num",
+        "payload": "0",
+        "expressionType": "cron",
+        "expression": "0 0 0 * * *",
+        "location": "",
+        "offset": "0",
+        "solarType": "all",
+        "solarEvents": "sunrise,sunset"
+      }
+    ],
+    "wires": [
+      [
+        "t19_fn6"
+      ]
+    ]
+  },
+  {
+    "id": "t19_fn6",
+    "type": "function",
+    "z": "t19",
+    "name": "zurücksetzen",
+    "x": 390,
+    "y": 170,
+    "func": "flow.set(\"klingeln\", 0, \"datei\");\nmsg.payload = 0;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "t19_out4"
+      ]
+    ]
+  },
+  {
+    "id": "t19_inj7",
+    "type": "inject",
+    "z": "t19",
+    "name": "Zähler anzeigen",
+    "x": 160,
+    "y": 240,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "t19_chg8"
+      ]
+    ]
+  },
+  {
+    "id": "t19_chg8",
+    "type": "change",
+    "z": "t19",
+    "name": "aus dem Kontext",
+    "x": 390,
+    "y": 240,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "#:(datei)::klingeln",
+        "tot": "flow"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t19_dbg9"
+      ]
+    ]
+  },
+  {
+    "id": "t19_dbg9",
+    "type": "debug",
+    "z": "t19",
+    "name": "Zähler",
+    "x": 600,
+    "y": 240,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

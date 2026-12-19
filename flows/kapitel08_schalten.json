@@ -1,0 +1,173 @@
+[
+  {
+    "id": "t05",
+    "type": "tab",
+    "label": "Kap. 8: Schalten und lesen",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "k5a",
+    "type": "inject",
+    "z": "t05",
+    "name": "Licht an",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "ON",
+    "payloadType": "str",
+    "x": 130,
+    "y": 60,
+    "wires": [
+      [
+        "k5c"
+      ]
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": ""
+  },
+  {
+    "id": "k5b",
+    "type": "inject",
+    "z": "t05",
+    "name": "Licht aus",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "OFF",
+    "payloadType": "str",
+    "x": 130,
+    "y": 120,
+    "wires": [
+      [
+        "k5c"
+      ]
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": ""
+  },
+  {
+    "id": "k5c",
+    "type": "openhab5-out",
+    "z": "t05",
+    "name": "Deckenlampe schalten",
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Deckenlampe_Schalter",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "x": 390,
+    "y": 90,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "k5d",
+    "type": "inject",
+    "z": "t05",
+    "name": "Wie warm ist es?",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 220,
+    "wires": [
+      [
+        "k5e"
+      ]
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": ""
+  },
+  {
+    "id": "k5e",
+    "type": "openhab5-get",
+    "z": "t05",
+    "name": "Raumtemperatur lesen",
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Thermostat_Ist",
+    "convert": true,
+    "x": 360,
+    "y": 220,
+    "wires": [
+      [
+        "k5f"
+      ]
+    ]
+  },
+  {
+    "id": "k5f",
+    "type": "debug",
+    "z": "t05",
+    "name": "Wert",
+    "active": true,
+    "tosidebar": true,
+    "complete": "true",
+    "targetType": "full",
+    "x": 590,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "k5g",
+    "type": "inject",
+    "z": "t05",
+    "name": "Helligkeit 120 lx",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "120",
+    "payloadType": "num",
+    "x": 130,
+    "y": 320,
+    "wires": [
+      [
+        "k5h"
+      ]
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": ""
+  },
+  {
+    "id": "k5h",
+    "type": "openhab5-out",
+    "z": "t05",
+    "name": "Helligkeit setzen (Update)",
+    "server": "oh5cfg",
+    "item": "Flur_Helligkeit",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "x": 390,
+    "y": 320,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": "10"
+  }
+]

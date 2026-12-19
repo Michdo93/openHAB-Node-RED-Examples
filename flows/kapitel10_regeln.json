@@ -1,0 +1,362 @@
+[
+  {
+    "id": "t10",
+    "type": "tab",
+    "label": "Kap. 10: Regeln steuern und prüfen",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "t10_cmt1",
+    "type": "comment",
+    "z": "t10",
+    "name": "openHAB-Regeln: ausführen, an/aus, Status",
+    "x": 190,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "t10_inj2",
+    "type": "inject",
+    "z": "t10",
+    "name": "Uhrzeit jetzt",
+    "x": 150,
+    "y": 90,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "t10_r3"
+      ]
+    ]
+  },
+  {
+    "id": "t10_r3",
+    "type": "openhab5-rule",
+    "z": "t10",
+    "name": "ausführen",
+    "x": 390,
+    "y": 90,
+    "server": "oh5cfg",
+    "rule": "virtuelles_haus-2",
+    "action": "run",
+    "wires": [
+      [
+        "t10_chg8"
+      ]
+    ]
+  },
+  {
+    "id": "t10_inj4",
+    "type": "inject",
+    "z": "t10",
+    "name": "Startwerte aus",
+    "x": 150,
+    "y": 150,
+    "props": [
+      {
+        "p": "action",
+        "v": "disable",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "disable",
+    "payloadType": "str",
+    "wires": [
+      [
+        "t10_r7"
+      ]
+    ]
+  },
+  {
+    "id": "t10_inj5",
+    "type": "inject",
+    "z": "t10",
+    "name": "Startwerte an",
+    "x": 150,
+    "y": 200,
+    "props": [
+      {
+        "p": "action",
+        "v": "enable",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "enable",
+    "payloadType": "str",
+    "wires": [
+      [
+        "t10_r7"
+      ]
+    ]
+  },
+  {
+    "id": "t10_inj6",
+    "type": "inject",
+    "z": "t10",
+    "name": "Status",
+    "x": 150,
+    "y": 250,
+    "props": [
+      {
+        "p": "action",
+        "v": "status",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "status",
+    "payloadType": "str",
+    "wires": [
+      [
+        "t10_r7"
+      ]
+    ]
+  },
+  {
+    "id": "t10_r7",
+    "type": "openhab5-rule",
+    "z": "t10",
+    "name": "Startwerte",
+    "x": 390,
+    "y": 200,
+    "server": "oh5cfg",
+    "rule": "virtuelles_haus-1",
+    "action": "status",
+    "wires": [
+      [
+        "t10_chg8"
+      ]
+    ]
+  },
+  {
+    "id": "t10_chg8",
+    "type": "change",
+    "z": "t10",
+    "name": "Text",
+    "x": 600,
+    "y": 150,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "topic & \": \" & ($exists(payload.status) ? payload.status & \" (\" & payload.statusDetail & \")\" : \"OK\")",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t10_dbg9"
+      ]
+    ]
+  },
+  {
+    "id": "t10_dbg9",
+    "type": "debug",
+    "z": "t10",
+    "name": "Regeln",
+    "x": 820,
+    "y": 150,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "t10_cmt10",
+    "type": "comment",
+    "z": "t10",
+    "name": "Gesundheitscheck jede Minute",
+    "x": 160,
+    "y": 320,
+    "info": ""
+  },
+  {
+    "id": "t10_inj11",
+    "type": "inject",
+    "z": "t10",
+    "name": "jede Minute",
+    "x": 150,
+    "y": 370,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "60",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "t10_t12"
+      ]
+    ]
+  },
+  {
+    "id": "t10_t12",
+    "type": "openhab5-test",
+    "z": "t10",
+    "name": "Kaffeemaschine online?",
+    "x": 380,
+    "y": 370,
+    "server": "oh5cfg",
+    "check": "thingOnline",
+    "target": "virtualdevice:plug:nodered:kaffeemaschine",
+    "value": "",
+    "expected": "",
+    "timeout": 10,
+    "wires": [
+      [
+        "t10_t13"
+      ],
+      [
+        "t10_chg15"
+      ]
+    ]
+  },
+  {
+    "id": "t10_t13",
+    "type": "openhab5-test",
+    "z": "t10",
+    "name": "Regel Uhrzeit aktiv?",
+    "x": 640,
+    "y": 370,
+    "server": "oh5cfg",
+    "check": "ruleActive",
+    "target": "virtuelles_haus-2",
+    "value": "",
+    "expected": "",
+    "timeout": 10,
+    "wires": [
+      [
+        "t10_chg14"
+      ],
+      [
+        "t10_chg15"
+      ]
+    ]
+  },
+  {
+    "id": "t10_chg14",
+    "type": "change",
+    "z": "t10",
+    "name": "ok",
+    "x": 880,
+    "y": 340,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"alles in Ordnung\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t10_dbg16"
+      ]
+    ]
+  },
+  {
+    "id": "t10_chg15",
+    "type": "change",
+    "z": "t10",
+    "name": "Fehler",
+    "x": 640,
+    "y": 440,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"Prüfung fehlgeschlagen: \" & test.check & \" \" & test.target",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "t10_dbg16"
+      ]
+    ]
+  },
+  {
+    "id": "t10_dbg16",
+    "type": "debug",
+    "z": "t10",
+    "name": "Gesundheit",
+    "x": 1080,
+    "y": 370,
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

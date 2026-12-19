@@ -1,0 +1,67 @@
+[
+  {
+    "id": "t03",
+    "type": "tab",
+    "label": "Kap. 4: Hallo Node-RED",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "k3a",
+    "type": "inject",
+    "z": "t03",
+    "name": "Klick mich",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "payload": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 80,
+    "wires": [
+      [
+        "k3b"
+      ]
+    ]
+  },
+  {
+    "id": "k3b",
+    "type": "change",
+    "z": "t03",
+    "name": "Gruß bauen",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "\"Hallo, es ist \" & $moment(payload).format(\"HH:mm:ss\")",
+        "tot": "jsonata"
+      }
+    ],
+    "x": 340,
+    "y": 80,
+    "wires": [
+      [
+        "k3c"
+      ]
+    ]
+  },
+  {
+    "id": "k3c",
+    "type": "debug",
+    "z": "t03",
+    "name": "Ausgabe",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 550,
+    "y": 80,
+    "wires": []
+  }
+]

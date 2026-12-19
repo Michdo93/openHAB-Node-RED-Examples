@@ -1,0 +1,493 @@
+[
+  {
+    "id": "vh2",
+    "type": "tab",
+    "label": "VH 2: Rollläden",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "vh2_cmt1",
+    "type": "comment",
+    "z": "vh2",
+    "name": "Rollläden fahren: 10 % pro Sekunde",
+    "x": 190,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "vh2_in2",
+    "type": "openhab5-in",
+    "z": "vh2",
+    "name": "Member of gVH_Rolllaeden",
+    "x": 150,
+    "y": 90,
+    "server": "oh5cfg",
+    "item": "",
+    "eventtype": "command",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "gVH_Rolllaeden",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "vh2_chg3"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_chg3",
+    "type": "change",
+    "z": "vh2",
+    "name": "Befehl merken",
+    "x": 390,
+    "y": 90,
+    "rules": [
+      {
+        "t": "set",
+        "p": "befehl",
+        "pt": "msg",
+        "to": "payload",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh2_get4"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_get4",
+    "type": "openhab5-get",
+    "z": "vh2",
+    "name": "Position lesen",
+    "x": 580,
+    "y": 90,
+    "server": "oh5cfg",
+    "item": "",
+    "convert": true,
+    "wires": [
+      [
+        "vh2_fn5"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_fn5",
+    "type": "function",
+    "z": "vh2",
+    "name": "Motor",
+    "x": 790,
+    "y": 90,
+    "func": "// Ein Motor braucht Zeit: 10 % pro Sekunde. STOP hält an, eine Zahl fährt dorthin.\nconst fahrten = context.get(\"fahrten\") || {};\nconst name = msg.topic;\nclearInterval(fahrten[name]);                  // laufende Fahrt abbrechen\ndelete fahrten[name];\nconst befehl = String(msg.befehl);\nif (befehl === \"STOP\" || befehl === \"MOVE\") {\n    context.set(\"fahrten\", fahrten);\n    return null;\n}\nconst ziel = befehl === \"UP\" ? 0 : befehl === \"DOWN\" ? 100 : Number(befehl);\nlet pos = typeof msg.payload === \"number\" ? msg.payload : 0;\nfahrten[name] = setInterval(() => {\n    if (pos === ziel) { clearInterval(fahrten[name]); delete fahrten[name]; return; }\n    pos = pos < ziel ? Math.min(ziel, pos + 10) : Math.max(ziel, pos - 10);\n    node.send({ topic: name, payload: pos });\n}, 1000);\ncontext.set(\"fahrten\", fahrten);\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "vh2_out6"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_out6",
+    "type": "openhab5-out",
+    "z": "vh2",
+    "name": "Update (msg.topic)",
+    "x": 990,
+    "y": 90,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh2_cmt7",
+    "type": "comment",
+    "z": "vh2",
+    "name": "Rollläden morgens hoch, abends runter",
+    "x": 230,
+    "y": 170,
+    "info": ""
+  },
+  {
+    "id": "vh2_cron8",
+    "type": "cronplus",
+    "z": "vh2",
+    "name": "7:00 hoch, 20:00 runter",
+    "x": 170,
+    "y": 220,
+    "outputField": "payload",
+    "timeZone": "",
+    "storeName": "",
+    "commandResponseMsgOutput": "output1",
+    "defaultLocation": "",
+    "defaultLocationType": "default",
+    "outputs": 1,
+    "options": [
+      {
+        "name": "morgens",
+        "topic": "morgens",
+        "payloadType": "str",
+        "payload": "UP",
+        "expressionType": "cron",
+        "expression": "0 0 7 * * *",
+        "location": "",
+        "offset": "0",
+        "solarType": "all",
+        "solarEvents": "sunrise,sunset"
+      },
+      {
+        "name": "abends",
+        "topic": "abends",
+        "payloadType": "str",
+        "payload": "DOWN",
+        "expressionType": "cron",
+        "expression": "0 0 20 * * *",
+        "location": "",
+        "offset": "0",
+        "solarType": "all",
+        "solarEvents": "sunrise,sunset"
+      }
+    ],
+    "wires": [
+      [
+        "vh2_out9"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_out9",
+    "type": "openhab5-out",
+    "z": "vh2",
+    "name": "Rollladen",
+    "x": 440,
+    "y": 220,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Rollladen_Position",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh2_inj10",
+    "type": "inject",
+    "z": "vh2",
+    "name": "Test: morgens jetzt",
+    "x": 170,
+    "y": 290,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "trigger",
+    "payload": "morgens",
+    "payloadType": "str",
+    "wires": [
+      [
+        "vh2_cron8"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_cmt11",
+    "type": "comment",
+    "z": "vh2",
+    "name": "Jalousie bei Mittagssonne",
+    "x": 210,
+    "y": 340,
+    "info": ""
+  },
+  {
+    "id": "vh2_in12",
+    "type": "openhab5-in",
+    "z": "vh2",
+    "name": "PV-Leistung",
+    "x": 150,
+    "y": 390,
+    "server": "oh5cfg",
+    "item": "Technik_PV_Leistung",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": true,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "vh2_chg13"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_chg13",
+    "type": "change",
+    "z": "vh2",
+    "name": "msg.pv",
+    "x": 360,
+    "y": 390,
+    "rules": [
+      {
+        "t": "set",
+        "p": "pv",
+        "pt": "msg",
+        "to": "payload",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh2_get14"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_get14",
+    "type": "openhab5-get",
+    "z": "vh2",
+    "name": "Jalousie lesen",
+    "x": 550,
+    "y": 390,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Jalousie_Position",
+    "convert": true,
+    "wires": [
+      [
+        "vh2_sw15"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_sw15",
+    "type": "switch",
+    "z": "vh2",
+    "name": "Sonne?",
+    "x": 750,
+    "y": 390,
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "jsonata_exp",
+        "v": "pv > 3500 and payload = 0",
+        "vt": "jsonata"
+      },
+      {
+        "t": "jsonata_exp",
+        "v": "pv < 2000 and payload > 0",
+        "vt": "jsonata"
+      }
+    ],
+    "checkall": "false",
+    "repair": false,
+    "outputs": 2,
+    "wires": [
+      [
+        "vh2_chg16"
+      ],
+      [
+        "vh2_chg17"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_chg16",
+    "type": "change",
+    "z": "vh2",
+    "name": "70 % / 45°",
+    "x": 970,
+    "y": 360,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "70",
+        "tot": "num"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh2_out18",
+        "vh2_chg19"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_chg17",
+    "type": "change",
+    "z": "vh2",
+    "name": "hoch / 0°",
+    "x": 970,
+    "y": 420,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "UP",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh2_out21",
+        "vh2_chg20"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_out18",
+    "type": "openhab5-out",
+    "z": "vh2",
+    "name": "Position",
+    "x": 1180,
+    "y": 360,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Jalousie_Position",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh2_chg19",
+    "type": "change",
+    "z": "vh2",
+    "name": "Lamellen 45",
+    "x": 1180,
+    "y": 300,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "45",
+        "tot": "num"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh2_out22"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_chg20",
+    "type": "change",
+    "z": "vh2",
+    "name": "Lamellen 0",
+    "x": 1180,
+    "y": 480,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "0",
+        "tot": "num"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh2_out22"
+      ]
+    ]
+  },
+  {
+    "id": "vh2_out21",
+    "type": "openhab5-out",
+    "z": "vh2",
+    "name": "Position",
+    "x": 1180,
+    "y": 420,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Jalousie_Position",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh2_out22",
+    "type": "openhab5-out",
+    "z": "vh2",
+    "name": "Lamellen",
+    "x": 1400,
+    "y": 390,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Jalousie_Lamellen",
+    "mode": "command",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]

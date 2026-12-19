@@ -1,0 +1,410 @@
+[
+  {
+    "id": "vh4",
+    "type": "tab",
+    "label": "VH 4: Geräte",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "vh4_cmt1",
+    "type": "comment",
+    "z": "vh4",
+    "name": "Soundsystem: Sender wechseln",
+    "x": 210,
+    "y": 40,
+    "info": ""
+  },
+  {
+    "id": "vh4_in2",
+    "type": "openhab5-in",
+    "z": "vh4",
+    "name": "Player: NEXT/PREVIOUS",
+    "x": 150,
+    "y": 90,
+    "server": "oh5cfg",
+    "item": "Wohnzimmer_Soundsystem_Player",
+    "eventtype": "command",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "NEXT,PREVIOUS",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "vh4_fn3"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_fn3",
+    "type": "function",
+    "z": "vh4",
+    "name": "nächster Sender",
+    "x": 400,
+    "y": 90,
+    "func": "const sender = [\"SWR3\", \"SWR1\", \"DASDING\", \"Deutschlandfunk\", \"SWR4\"];\nconst jetzt = (global.get(\"haus\") || {}).Wohnzimmer_Soundsystem_Sender;\nlet i = sender.indexOf(jetzt);\ni = msg.payload === \"NEXT\" ? (i + 1) % sender.length\n                           : (i + sender.length - 1) % sender.length;\nreturn [[{ topic: \"Wohnzimmer_Soundsystem_Sender\", payload: sender[i] },\n         { topic: \"Wohnzimmer_Soundsystem_Player\", payload: \"PLAY\" }]];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "vh4_out4"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_out4",
+    "type": "openhab5-out",
+    "z": "vh4",
+    "name": "Updates (msg.topic)",
+    "x": 640,
+    "y": 90,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh4_cmt5",
+    "type": "comment",
+    "z": "vh4",
+    "name": "Backofen",
+    "x": 140,
+    "y": 160,
+    "info": ""
+  },
+  {
+    "id": "vh4_in6",
+    "type": "openhab5-in",
+    "z": "vh4",
+    "name": "Backofen geändert",
+    "x": 150,
+    "y": 210,
+    "server": "oh5cfg",
+    "item": "Kueche_Backofen_Schalter",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "",
+    "from": "",
+    "wires": [
+      [
+        "vh4_chg7"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_chg7",
+    "type": "change",
+    "z": "vh4",
+    "name": "Ende in 45 min",
+    "x": 400,
+    "y": 210,
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload = \"ON\" ? $fromMillis($millis() + 45*60*1000) : \"UNDEF\"",
+        "tot": "jsonata"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh4_out8"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_out8",
+    "type": "openhab5-out",
+    "z": "vh4",
+    "name": "Ende",
+    "x": 640,
+    "y": 210,
+    "server": "oh5cfg",
+    "item": "Kueche_Backofen_Ende",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh4_cmt9",
+    "type": "comment",
+    "z": "vh4",
+    "name": "Programme starten",
+    "x": 180,
+    "y": 280,
+    "info": ""
+  },
+  {
+    "id": "vh4_in10",
+    "type": "openhab5-in",
+    "z": "vh4",
+    "name": "Start → ON",
+    "x": 180,
+    "y": 330,
+    "server": "oh5cfg",
+    "item": "Kueche_Spuelmaschine_Start,Bad_Waschmaschine_Start,Bad_Trockner_Start",
+    "eventtype": "statechanged",
+    "initial": false,
+    "convert": false,
+    "groupevents": false,
+    "memberof": "",
+    "value": "",
+    "to": "ON",
+    "from": "",
+    "wires": [
+      [
+        "vh4_sw11"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_sw11",
+    "type": "switch",
+    "z": "vh4",
+    "name": "welches Gerät?",
+    "x": 420,
+    "y": 330,
+    "property": "topic",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "Kueche_Spuelmaschine_Start",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "Bad_Waschmaschine_Start",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "Bad_Trockner_Start",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 3,
+    "wires": [
+      [
+        "vh4_chg12"
+      ],
+      [
+        "vh4_fn13"
+      ],
+      [
+        "vh4_chg14"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_chg12",
+    "type": "change",
+    "z": "vh4",
+    "name": "Spülmaschine",
+    "x": 650,
+    "y": 290,
+    "rules": [
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "Kueche_Spuelmaschine_Rest",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "90 min",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh4_out15"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_fn13",
+    "type": "function",
+    "z": "vh4",
+    "name": "Waschmaschine",
+    "x": 650,
+    "y": 340,
+    "func": "return [[{ topic: \"Bad_Waschmaschine_Rest\", payload: \"60 min\" },\n         { topic: \"Bad_Waschmaschine_Status\", payload: \"wäscht\" },\n         { topic: \"Bad_Waschmaschine_Leistung\", payload: \"2100 W\" }]];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "vh4_out15"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_chg14",
+    "type": "change",
+    "z": "vh4",
+    "name": "Trockner",
+    "x": 650,
+    "y": 390,
+    "rules": [
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "Bad_Trockner_Status",
+        "tot": "str"
+      },
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "trocknet",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "wires": [
+      [
+        "vh4_out15"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_out15",
+    "type": "openhab5-out",
+    "z": "vh4",
+    "name": "Updates (msg.topic)",
+    "x": 880,
+    "y": 340,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "vh4_cmt16",
+    "type": "comment",
+    "z": "vh4",
+    "name": "Programme laufen (1 Minute = 10 Minuten)",
+    "x": 250,
+    "y": 460,
+    "info": ""
+  },
+  {
+    "id": "vh4_inj17",
+    "type": "inject",
+    "z": "vh4",
+    "name": "jede Minute",
+    "x": 150,
+    "y": 510,
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "60",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "wires": [
+      [
+        "vh4_fn18"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_fn18",
+    "type": "function",
+    "z": "vh4",
+    "name": "Restzeit",
+    "x": 380,
+    "y": 510,
+    "func": "// Jede Minute: Restzeit der Programme um 10 Minuten senken (1 Minute = 10 Minuten).\nconst h = global.get(\"haus\");\nif (!h) return null;                                 // Spiegel noch leer (gerade gestartet)\nconst raus = [];\nconst setze = (item, wert) => raus.push({ topic: item, payload: wert });\n\nif (h.Kueche_Spuelmaschine_Start) {\n    const rest = h.Kueche_Spuelmaschine_Rest - 10;\n    setze(\"Kueche_Spuelmaschine_Rest\", Math.max(0, rest) + \" min\");\n    if (rest <= 0) setze(\"Kueche_Spuelmaschine_Start\", \"OFF\");\n}\nif (h.Bad_Waschmaschine_Start) {\n    const rest = h.Bad_Waschmaschine_Rest - 10;\n    setze(\"Bad_Waschmaschine_Rest\", Math.max(0, rest) + \" min\");\n    setze(\"Bad_Waschmaschine_Leistung\", rest > 40 ? \"2100 W\" : \"350 W\");\n    setze(\"Bad_Waschmaschine_Status\", rest > 10 ? \"wäscht\" : \"schleudert\");\n    if (rest <= 0) {\n        setze(\"Bad_Waschmaschine_Start\", \"OFF\");\n        setze(\"Bad_Waschmaschine_Status\", \"fertig\");\n        setze(\"Bad_Waschmaschine_Leistung\", \"0 W\");\n    }\n}\nif (h.Bad_Trockner_Start && Math.random() < 0.2) {\n    setze(\"Bad_Trockner_Start\", \"OFF\");\n    setze(\"Bad_Trockner_Status\", \"fertig\");\n}\nreturn [raus];\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "vh4_out19"
+      ]
+    ]
+  },
+  {
+    "id": "vh4_out19",
+    "type": "openhab5-out",
+    "z": "vh4",
+    "name": "Updates (msg.topic)",
+    "x": 620,
+    "y": 510,
+    "server": "oh5cfg",
+    "item": "",
+    "mode": "update",
+    "payload": "",
+    "source": "node-red",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "oh5cfg",
+    "type": "openhab5-config",
+    "name": "openHAB",
+    "url": "http://localhost:8080",
+    "timeout": 10
+  }
+]
